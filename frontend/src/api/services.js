@@ -64,9 +64,7 @@ export const requestWithdraw = (amount) => api.post('/wallet/withdraw/', { amoun
 export const getMaterialRates = () => api.get('/wasteintel/rates/')
 export const updateMaterialRate = (id, data) => api.patch(`/wasteintel/rates/${id}/`, data)
 export const analyzeWaste = (formData) =>
-  api.post('/wasteintel/analyze/', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  api.post('/wasteintel/analyze/', formData)
 export const getWasteSubmissions = () => api.get('/wasteintel/submissions/')
 export const getWasteSubmission = (id) => api.get(`/wasteintel/submissions/${id}/`)
 export const requestPickupFromSubmission = (id, data) =>

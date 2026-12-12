@@ -49,8 +49,7 @@ export default function Catalog() {
     <div className="page">
       <h2 className="page-heading">📦 Scrap Catalog</h2>
       <p className="page-subtitle">
-        Browse all accepted scrap categories. Prices shown are <em>indicative estimates</em> — final payout
-        is confirmed on-site after weighing.
+        Browse all accepted scrap categories.
       </p>
 
       {/* Search toolbar */}
@@ -108,7 +107,6 @@ export default function Catalog() {
                   ₹{parseFloat(cat.base_price_per_kg).toFixed(2)}&nbsp;
                   <span>/{cat.unit || 'kg'}</span>
                 </p>
-                <p className="price-estimate-tag">indicative estimate</p>
 
                 {cat.description && (
                   <p className="card-desc">{cat.description}</p>

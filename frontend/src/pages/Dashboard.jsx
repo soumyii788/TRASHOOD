@@ -298,7 +298,6 @@ export default function Dashboard() {
             <div className="section-header">
               <div>
                 <h2 className="section-title">Popular Categories</h2>
-                <p className="section-sub">Indicative prices — confirmed on-site after weighing</p>
               </div>
               <button className="btn-link" onClick={() => navigate('/prices')}>
                 Full price list →
@@ -317,7 +316,6 @@ export default function Dashboard() {
                     ₹{parseFloat(cat.base_price_per_kg).toFixed(0)}
                     <span>/{cat.unit || 'kg'}</span>
                   </p>
-                  <p className="price-estimate-tag">est. price</p>
                 </div>
               ))}
             </div>
@@ -432,7 +430,6 @@ export default function Dashboard() {
           </div>
           <div className="footer-bottom">
             <p>© {CURRENT_YEAR} Trashhood. All rights reserved.</p>
-            <p className="footer-disclaimer">All prices shown are indicative estimates. Actual payout confirmed on-site.</p>
           </div>
         </div>
       </footer>

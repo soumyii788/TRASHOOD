@@ -13,6 +13,13 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  if (config.data instanceof FormData) {
+    // Let the browser set multipart/form-data with the exact boundary string
+    delete config.headers['Content-Type']
+    if (typeof config.headers.delete === 'function') {
+      config.headers.delete('Content-Type')
+    }
+  }
   return config
 })
 

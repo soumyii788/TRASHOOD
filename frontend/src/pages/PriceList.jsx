@@ -66,15 +66,8 @@ export default function PriceList() {
     <div className="page">
       <h2 className="page-heading">💰 Scrap Price List</h2>
       <p className="page-subtitle">
-        All prices are <strong>indicative estimates</strong> set by our admin team. The actual payout is confirmed
-        on-site after your scrap is weighed by the collector.
+        Browse current rates by scrap category.
       </p>
-
-      {/* Estimate disclaimer */}
-      <div className="price-disclaimer">
-        ⚠️ <strong>Prices shown are estimates only.</strong> Final buyback rate depends on item condition,
-        quantity, and current market rates. No purchase guarantee.
-      </div>
 
       {/* Toolbar */}
       <div className="toolbar">
@@ -133,7 +126,7 @@ export default function PriceList() {
                 <th>Category</th>
                 <th>Description</th>
                 <th>Accepted Items</th>
-                <th className="price-col">Est. Price</th>
+                <th className="price-col">Price</th>
               </tr>
             </thead>
             <tbody>
@@ -154,7 +147,6 @@ export default function PriceList() {
                       ₹{parseFloat(cat.base_price_per_kg).toFixed(2)}
                     </span>
                     <span className="price-unit">{UNIT_LABELS[cat.unit] || `/${cat.unit}`}</span>
-                    <span className="est-label">est.</span>
                   </td>
                 </tr>
               ))}

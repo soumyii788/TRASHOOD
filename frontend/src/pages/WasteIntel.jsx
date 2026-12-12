@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   analyzeWaste,
@@ -6,8 +6,35 @@ import {
   getWasteSubmissions,
   requestPickupFromSubmission,
 } from '../api/services'
+import sampleBottle from '../assets/hero-bottle.jpg'
+import samplePaper from '../assets/hero-recycle.jpg'
+import samplePlasticBag from '../assets/recycle-bag.jpg'
 import './Page.css'
 import './Profile.css'
+
+const SAMPLE_WASTE_PHOTOS = [
+  {
+    label: '🧴 Plastic Bottles',
+    src: sampleBottle,
+    filename: 'plastic-bottles.jpg',
+    notes: 'rinsed PET plastic bottles',
+    qty: '2.5',
+  },
+  {
+    label: '📦 Cardboard & Paper',
+    src: samplePaper,
+    filename: 'cardboard-paper.jpg',
+    notes: 'bundled cardboard boxes and newspaper',
+    qty: '4.0',
+  },
+  {
+    label: '🛍️ Plastic Bags',
+    src: samplePlasticBag,
+    filename: 'plastic-bags.jpg',
+    notes: 'clean dry plastic carry bags',
+    qty: '1.0',
+  },
+]
 
 function getMinPickupStr() {
   const d = new Date()
@@ -25,6 +52,8 @@ export default function WasteIntel() {
   const [userNotes, setUserNotes] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
+  const resultSectionRef = useRef(null)
 
   const [activeResult, setActiveResult] = useState(null)
   const [submissions, setSubmissions] = useState([])
@@ -68,44 +97,53 @@ export default function WasteIntel() {
     }
   }, [])
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
+  }, [previewUrl])
+
+  const setSelectedFile = (file) => {
+    setImageFile(file)
+    setPreviewUrl(file ? URL.createObjectURL(file) : '')
+  }
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     setError('')
     if (!file) {
-      setImageFile(null)
-      setPreviewUrl('')
+      setSelectedFile(null)
       return
     }
-    setImageFile(file)
-    setPreviewUrl(URL.createObjectURL(file))
+    setSelectedFile(file)
   }
 
-  const handleAnalyze = async (e) => {
-    e.preventDefault()
+  const runAnalysis = async (fileToAnalyze, qtyToUse, notesToUse) => {
     setError('')
     setPickupMsg('')
     setPickupErr('')
-    if (!imageFile) {
+    if (!fileToAnalyze) {
       setError('Please select a waste image (.jpg, .png, or .webp) to analyze.')
       return
     }
-    if (!quantity || parseFloat(quantity) <= 0) {
+    if (!qtyToUse || parseFloat(qtyToUse) <= 0) {
       setError('Please enter a valid positive quantity.')
       return
     }
 
     const formData = new FormData()
-    formData.append('image', imageFile)
-    formData.append('quantity', quantity)
+    formData.append('image', fileToAnalyze)
+    formData.append('quantity', qtyToUse)
     formData.append('unit', unit)
     formData.append('language', language)
-    formData.append('user_notes', userNotes)
+    formData.append('user_notes', notesToUse)
 
     setAnalyzing(true)
     try {
       const { data } = await analyzeWaste(formData)
       setActiveResult(data)
       setSubmissions((prev) => [data, ...prev.filter((s) => s.id !== data.id)])
+      resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     } catch (err) {
       const d = err?.response?.data
       setError(
@@ -113,6 +151,28 @@ export default function WasteIntel() {
       )
     } finally {
       setAnalyzing(false)
+    }
+  }
+
+  const handleAnalyze = async (e) => {
+    e.preventDefault()
+    await runAnalysis(imageFile, quantity, userNotes)
+  }
+
+  const handleTrySample = async (sample) => {
+    setError('')
+    try {
+      const res = await fetch(sample.src)
+      const blob = await res.blob()
+      const file = new File([blob], sample.filename, { type: blob.type || 'image/jpeg' })
+      setSelectedFile(file)
+      setQuantity(sample.qty)
+      setUnit('kg')
+      setUserNotes(sample.notes)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      await runAnalysis(file, sample.qty, sample.notes)
+    } catch {
+      setError('Could not load sample image. Please upload an image file instead.')
     }
   }
 
@@ -164,6 +224,7 @@ export default function WasteIntel() {
             <div className="form-group">
               <label htmlFor="wi-image">Waste photo (.jpg, .png, .webp)</label>
               <input
+                ref={fileInputRef}
                 id="wi-image"
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
@@ -171,13 +232,43 @@ export default function WasteIntel() {
               />
             </div>
 
+            <div>
+              <span style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#555', marginBottom: '0.4rem' }}>
+                Or try a sample waste photo:
+              </span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                {SAMPLE_WASTE_PHOTOS.map((sample) => (
+                  <button
+                    key={sample.filename}
+                    type="button"
+                    className="btn-clear"
+                    disabled={analyzing}
+                    onClick={() => handleTrySample(sample)}
+                    style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {previewUrl && (
-              <div style={{ marginBottom: '0.5rem' }}>
+              <div style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
                 <img
                   src={previewUrl}
                   alt="Waste preview"
                   style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 8, border: '1px solid #e5e7eb' }}
                 />
+                <button
+                  type="button"
+                  className="btn-clear"
+                  onClick={() => {
+                    setSelectedFile(null)
+                    if (fileInputRef.current) fileInputRef.current.value = ''
+                  }}
+                >
+                  Clear
+                </button>
               </div>
             )}
 
@@ -232,7 +323,7 @@ export default function WasteIntel() {
         </section>
 
         {/* AI Result & Valuation & Pickup Card */}
-        <section className="profile-card">
+        <section ref={resultSectionRef} className="profile-card">
           <h3>2. AI Identification, Guidance &amp; Valuation</h3>
 
           {!activeResult ? (
@@ -302,9 +393,6 @@ export default function WasteIntel() {
                     <div style={{ color: '#2d6a4f' }}><strong>₹{parseFloat(activeResult.valuation_breakdown?.estimated_value || activeResult.estimated_value).toFixed(2)}</strong></div>
                   </div>
                 </div>
-                <p style={{ fontSize: '0.78rem', color: '#78350f', marginTop: '0.5rem', marginBottom: 0 }}>
-                  ⚠️ {activeResult.valuation_disclaimer}
-                </p>
               </div>
 
               {/* Request Pickup from Submission */}
