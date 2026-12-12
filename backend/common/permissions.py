@@ -19,7 +19,10 @@ class IsCollector(BasePermission):
 
 
 class IsAdmin(BasePermission):
-    """Allows access only to users with the ADMIN role."""
+    """Allows access only to users with the ADMIN role or Django staff."""
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated
-                    and request.user.role == 'ADMIN')
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and (request.user.role == 'ADMIN' or request.user.is_staff)
+        )

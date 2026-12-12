@@ -54,6 +54,9 @@ class PickupRequest(models.Model):
         indexes = [
             models.Index(fields=['status']),
             models.Index(fields=['scheduled_time']),
+            models.Index(fields=['customer', 'status'], name='pickup_cust_status_idx'),
+            models.Index(fields=['customer', '-created_at'], name='pickup_cust_created_idx'),
+            models.Index(fields=['assigned_collector', 'status'], name='pickup_col_status_idx'),
         ]
 
     def __str__(self):

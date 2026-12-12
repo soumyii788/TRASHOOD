@@ -40,4 +40,5 @@ urlpatterns = [
     path('api/v1/pickups/', include('apps.pickups.urls')),
     path('api/v1/collectors/', include('apps.accounts.collector_urls')),
     path('api/v1/wallet/', include('apps.wallet.urls')),
+    path('api/v1/wasteintel/', include('apps.wasteintel.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

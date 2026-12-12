@@ -1,18 +1,44 @@
 """
 Serializers for accounts app – OTP flow and collector profile.
 """
+import re
+from decimal import Decimal
 from rest_framework import serializers
 from .models import User, CollectorProfile
 
+PHONE_REGEX = re.compile(r'^\+?[1-9]\d{9,14}$')
+OTP_REGEX = re.compile(r'^\d{6}$')
+
+
+def validate_phone(value):
+    cleaned = str(value).strip()
+    if not PHONE_REGEX.match(cleaned):
+        raise serializers.ValidationError('Enter a valid phone number (10-15 digits, optional leading +).')
+    return cleaned
+
+
+def validate_otp(value):
+    cleaned = str(value).strip()
+    if not OTP_REGEX.match(cleaned):
+        raise serializers.ValidationError('OTP must be exactly 6 digits.')
+    return cleaned
+
+
+class CaseInsensitiveChoiceField(serializers.ChoiceField):
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            data = data.upper()
+        return super().to_internal_value(data)
+
 
 class SendOTPSerializer(serializers.Serializer):
-    phone_number = serializers.CharField(max_length=15)
-    role = serializers.ChoiceField(choices=['CUSTOMER', 'COLLECTOR'], default='CUSTOMER')
+    phone_number = serializers.CharField(max_length=16, validators=[validate_phone])
+    role = CaseInsensitiveChoiceField(choices=['CUSTOMER', 'COLLECTOR'], default='CUSTOMER')
 
 
 class VerifyOTPSerializer(serializers.Serializer):
-    phone_number = serializers.CharField(max_length=15)
-    otp_code = serializers.CharField(max_length=6)
+    phone_number = serializers.CharField(max_length=16, validators=[validate_phone])
+    otp_code = serializers.CharField(max_length=6, validators=[validate_otp])
 
 
 class SocialLoginSerializer(serializers.Serializer):
@@ -44,8 +70,8 @@ class CollectorProfileSerializer(serializers.ModelSerializer):
 
 
 class CollectorLocationSerializer(serializers.Serializer):
-    lat = serializers.DecimalField(max_digits=9, decimal_places=6)
-    long = serializers.DecimalField(max_digits=9, decimal_places=6)
+    lat = serializers.DecimalField(max_digits=9, decimal_places=6, min_value=Decimal('-90.0'), max_value=Decimal('90.0'))
+    long = serializers.DecimalField(max_digits=9, decimal_places=6, min_value=Decimal('-180.0'), max_value=Decimal('180.0'))
 
 
 class AvailabilitySerializer(serializers.Serializer):

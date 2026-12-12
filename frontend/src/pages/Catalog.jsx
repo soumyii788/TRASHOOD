@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { getCategories } from '../api/services'
+import { getCategories, getPublicCategories } from '../api/services'
 import './Page.css'
 
 function catEmoji(name) {
@@ -24,7 +24,11 @@ export default function Catalog() {
   const [expandedId, setExpandedId] = useState(null)
 
   useEffect(() => {
-    getCategories()
+    const fetchCategories =
+      !localStorage.getItem('access_token') && localStorage.getItem('guest_mode') === 'true'
+        ? getPublicCategories
+        : getCategories
+    fetchCategories()
       .then(({ data }) => setCategories(data.results || data))
       .catch(() => setError('Failed to load catalog. Please try again.'))
       .finally(() => setLoading(false))

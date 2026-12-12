@@ -87,7 +87,10 @@ class VerifyOTPView(APIView):
         try:
             user = User.objects.get(phone_number=phone)
         except User.DoesNotExist:
-            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response(
+                {'detail': 'User not found.', 'error': 'User not found.'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         otp = OTPVerification.objects.filter(
             user=user,
@@ -97,7 +100,10 @@ class VerifyOTPView(APIView):
         ).last()
 
         if not otp:
-            return Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'detail': 'Invalid or expired OTP.', 'error': 'Invalid or expired OTP.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         otp.is_used = True
         otp.save(update_fields=['is_used'])
@@ -167,6 +173,42 @@ class SocialLoginView(APIView):
         return Response(get_tokens_for_user(user), status=status.HTTP_200_OK)
 
 
+class GuestLoginView(APIView):
+    """POST /api/v1/auth/guest/ – Issue JWTs for a guest customer session."""
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        if not getattr(settings, 'ALLOW_GUEST_LOGIN', settings.DEBUG):
+            return Response(
+                {'detail': 'Guest login is disabled in this environment.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        user, created = User.objects.get_or_create(
+            email='guest@trashhood.local',
+            defaults={'role': UserRole.CUSTOMER, 'is_verified': True},
+        )
+        if created:
+            user.set_unusable_password()
+            user.save(update_fields=['password'])
+        elif not user.is_verified:
+            user.is_verified = True
+            user.save(update_fields=['is_verified'])
+
+        profile, prof_created = CustomerProfile.objects.get_or_create(
+            user=user,
+            defaults={'first_name': 'Guest', 'last_name': 'User'},
+        )
+        if not prof_created and not profile.first_name:
+            profile.first_name = 'Guest'
+            profile.last_name = profile.last_name or 'User'
+            profile.save(update_fields=['first_name', 'last_name'])
+
+        payload = get_tokens_for_user(user)
+        payload['is_guest'] = True
+        return Response(payload, status=status.HTTP_200_OK)
+
+
 class MeView(APIView):
     """GET /api/v1/auth/me/ – Current user + role profile."""
     permission_classes = [IsAuthenticated]
@@ -175,6 +217,7 @@ class MeView(APIView):
         payload = UserSerializer(request.user).data
         if request.user.role == UserRole.CUSTOMER:
             profile, _ = CustomerProfile.objects.get_or_create(user=request.user)
+            profile = CustomerProfile.objects.prefetch_related('addresses').get(pk=profile.pk)
             from apps.customers.serializers import CustomerProfileSerializer
             payload['profile'] = CustomerProfileSerializer(profile).data
         elif request.user.role == UserRole.COLLECTOR:
@@ -200,7 +243,7 @@ class ToggleAvailabilityView(APIView):
     def post(self, request):
         serializer = AvailabilitySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        collector = request.user.collector_profile
+        collector, _ = CollectorProfile.objects.get_or_create(user=request.user)
         collector.is_available = serializer.validated_data['is_available']
         collector.save(update_fields=['is_available'])
         return Response(CollectorProfileSerializer(collector).data)
@@ -213,7 +256,7 @@ class UpdateLocationView(APIView):
     def post(self, request):
         serializer = CollectorLocationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        collector = request.user.collector_profile
+        collector, _ = CollectorProfile.objects.get_or_create(user=request.user)
         collector.current_lat = serializer.validated_data['lat']
         collector.current_long = serializer.validated_data['long']
         collector.last_location_at = timezone.now()

@@ -48,6 +48,7 @@ LOCAL_APPS = [
     'apps.pickups',
     'apps.tracking',
     'apps.wallet',
+    'apps.wasteintel',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -175,9 +176,15 @@ MEDIA_ROOT = BASE_DIR / 'mediafiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # -------------------------------------------------------------------
-# Marketplace
+# Marketplace & WasteIntel AI
 # -------------------------------------------------------------------
 COLLECTOR_COMMISSION_RATE = os.environ.get('COLLECTOR_COMMISSION_RATE', '0.10')
+
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_VISION_MODEL = os.environ.get('GEMINI_VISION_MODEL', 'gemini-2.0-flash')
+OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
+OPENAI_VISION_MODEL = os.environ.get('OPENAI_VISION_MODEL', 'gpt-4o-mini')
+WASTEINTEL_MAX_IMAGE_MB = int(os.environ.get('WASTEINTEL_MAX_IMAGE_MB', '5'))
 
 # -------------------------------------------------------------------
 # Social login (Google / Apple) – OAuth client IDs from the provider consoles
@@ -204,7 +211,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_PAGINATION_CLASS': 'common.pagination.StandardResultsSetPagination',
     'PAGE_SIZE': 20,
 }
 

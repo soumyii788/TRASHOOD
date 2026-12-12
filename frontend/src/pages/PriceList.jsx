@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { getCategories } from '../api/services'
+import { getCategories, getPublicCategories } from '../api/services'
 import './Page.css'
 
 const UNIT_LABELS = { kg: '/kg', unit: '/unit', litre: '/litre' }
@@ -27,7 +27,11 @@ export default function PriceList() {
   const [sortBy, setSortBy] = useState('default')
 
   useEffect(() => {
-    getCategories()
+    const fetchCategories =
+      !localStorage.getItem('access_token') && localStorage.getItem('guest_mode') === 'true'
+        ? getPublicCategories
+        : getCategories
+    fetchCategories()
       .then(({ data }) => setCategories(data.results || data))
       .catch(() => setError('Unable to load prices. Please refresh or try again later.'))
       .finally(() => setLoading(false))

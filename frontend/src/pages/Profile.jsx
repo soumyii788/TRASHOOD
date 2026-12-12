@@ -32,6 +32,8 @@ export default function Profile() {
   const [avatar, setAvatar] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [customerType, setCustomerType] = useState('HOUSEHOLD')
+  const [businessName, setBusinessName] = useState('')
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileMsg, setProfileMsg] = useState('')
 
@@ -51,6 +53,8 @@ export default function Profile() {
         setAvatar(p.avatar || '')
         setFirstName(p.first_name || '')
         setLastName(p.last_name || '')
+        setCustomerType(p.customer_type || 'HOUSEHOLD')
+        setBusinessName(p.business_name || '')
         setAddresses(addrRes.data.results || addrRes.data || [])
       })
       .catch(() => setError('Failed to load your profile. Please refresh the page.'))
@@ -64,7 +68,12 @@ export default function Profile() {
     setProfileMsg('')
     setSavingProfile(true)
     try {
-      await updateProfile({ first_name: firstName, last_name: lastName })
+      await updateProfile({
+        first_name: firstName,
+        last_name: lastName,
+        customer_type: customerType,
+        business_name: customerType === 'BUSINESS' ? businessName : '',
+      })
       setProfileMsg('✅ Profile updated.')
     } catch (err) {
       const d = err?.response?.data
@@ -157,11 +166,34 @@ export default function Profile() {
             )}
             <div>
               <h3>{[firstName, lastName].filter(Boolean).join(' ') || 'Your name'}</h3>
-              <p>Customer account</p>
+              <p>{customerType === 'BUSINESS' ? `Local Business${businessName ? ` · ${businessName}` : ''}` : 'Household account'}</p>
             </div>
           </div>
 
           <form onSubmit={handleSaveProfile} className="profile-form">
+            <div className="form-group">
+              <label htmlFor="customer_type">Account type</label>
+              <select
+                id="customer_type"
+                value={customerType}
+                onChange={(e) => setCustomerType(e.target.value)}
+              >
+                <option value="HOUSEHOLD">🏠 Household</option>
+                <option value="BUSINESS">🏢 Local Business</option>
+              </select>
+            </div>
+            {customerType === 'BUSINESS' && (
+              <div className="form-group">
+                <label htmlFor="business_name">Business name</label>
+                <input
+                  id="business_name"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. GreenCafe Pvt Ltd"
+                  maxLength={120}
+                />
+              </div>
+            )}
             <div className="form-group">
               <label htmlFor="first_name">First name</label>
               <input

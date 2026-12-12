@@ -1,0 +1,412 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  analyzeWaste,
+  getAddresses,
+  getWasteSubmissions,
+  requestPickupFromSubmission,
+} from '../api/services'
+import './Page.css'
+import './Profile.css'
+
+function getMinPickupStr() {
+  const d = new Date()
+  d.setHours(d.getHours() + 2)
+  return d.toISOString().slice(0, 16)
+}
+
+export default function WasteIntel() {
+  const navigate = useNavigate()
+  const [imageFile, setImageFile] = useState(null)
+  const [previewUrl, setPreviewUrl] = useState('')
+  const [quantity, setQuantity] = useState('2.0')
+  const [unit, setUnit] = useState('kg')
+  const [language, setLanguage] = useState('en')
+  const [userNotes, setUserNotes] = useState('')
+  const [analyzing, setAnalyzing] = useState(false)
+  const [error, setError] = useState('')
+
+  const [activeResult, setActiveResult] = useState(null)
+  const [submissions, setSubmissions] = useState([])
+  const [addresses, setAddresses] = useState([])
+
+  // Pickup conversion state
+  const [addressId, setAddressId] = useState('')
+  const [scheduledTime, setScheduledTime] = useState(getMinPickupStr())
+  const [pickupNotes, setPickupNotes] = useState('')
+  const [requestingPickup, setRequestingPickup] = useState(false)
+  const [pickupMsg, setPickupMsg] = useState('')
+  const [pickupErr, setPickupErr] = useState('')
+
+  useEffect(() => {
+    let mounted = true
+    getWasteSubmissions()
+      .then(({ data }) => {
+        if (!mounted) return
+        const list = data.results || data || []
+        setSubmissions(list)
+        if (list.length > 0) {
+          setActiveResult((prev) => prev || list[0])
+        }
+      })
+      .catch(() => {})
+
+    getAddresses()
+      .then(({ data }) => {
+        if (!mounted) return
+        const list = data.results || data || []
+        setAddresses(list)
+        if (list.length > 0) {
+          const def = list.find((a) => a.is_default) || list[0]
+          setAddressId((prev) => prev || def.id)
+        }
+      })
+      .catch(() => {})
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0]
+    setError('')
+    if (!file) {
+      setImageFile(null)
+      setPreviewUrl('')
+      return
+    }
+    setImageFile(file)
+    setPreviewUrl(URL.createObjectURL(file))
+  }
+
+  const handleAnalyze = async (e) => {
+    e.preventDefault()
+    setError('')
+    setPickupMsg('')
+    setPickupErr('')
+    if (!imageFile) {
+      setError('Please select a waste image (.jpg, .png, or .webp) to analyze.')
+      return
+    }
+    if (!quantity || parseFloat(quantity) <= 0) {
+      setError('Please enter a valid positive quantity.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('image', imageFile)
+    formData.append('quantity', quantity)
+    formData.append('unit', unit)
+    formData.append('language', language)
+    formData.append('user_notes', userNotes)
+
+    setAnalyzing(true)
+    try {
+      const { data } = await analyzeWaste(formData)
+      setActiveResult(data)
+      setSubmissions((prev) => [data, ...prev.filter((s) => s.id !== data.id)])
+    } catch (err) {
+      const d = err?.response?.data
+      setError(
+        d?.image?.[0] || d?.quantity?.[0] || d?.detail || 'Failed to analyze waste image. Please check inputs.'
+      )
+    } finally {
+      setAnalyzing(false)
+    }
+  }
+
+  const handleRequestPickup = async (e) => {
+    e.preventDefault()
+    if (!activeResult) return
+    setPickupErr('')
+    setPickupMsg('')
+    if (!addressId) {
+      setPickupErr('Please add a pickup address in your Profile first.')
+      return
+    }
+    if (!scheduledTime) {
+      setPickupErr('Please select a pickup date & time.')
+      return
+    }
+
+    setRequestingPickup(true)
+    try {
+      const { data } = await requestPickupFromSubmission(activeResult.id, {
+        pickup_address: addressId,
+        scheduled_time: new Date(scheduledTime).toISOString(),
+        notes: pickupNotes,
+      })
+      setActiveResult(data.submission)
+      setSubmissions((prev) => prev.map((s) => (s.id === data.submission.id ? data.submission : s)))
+      setPickupMsg(`✅ Pickup #${String(data.pickup.id).slice(0, 8).toUpperCase()} scheduled! Track it under My Pickups.`)
+    } catch (err) {
+      const d = err?.response?.data
+      setPickupErr(d?.detail || d?.scheduled_time?.[0] || d?.pickup_address?.[0] || 'Could not schedule pickup.')
+    } finally {
+      setRequestingPickup(false)
+    }
+  }
+
+  return (
+    <div className="page">
+      <h2 className="page-heading">🤖 WasteIntel AI — Turn Waste Into Intelligence</h2>
+      <p className="page-subtitle">
+        Upload a waste photo to identify material category, get segregation &amp; reuse guidance in English,
+        Hindi or Hinglish, view an estimated recyclable value, and book a pickup.
+      </p>
+
+      <div className="profile-grid">
+        {/* Upload & Analyze Card */}
+        <section className="profile-card">
+          <h3>1. Upload Waste Image</h3>
+          <form onSubmit={handleAnalyze} className="profile-form" style={{ marginTop: '1rem' }}>
+            <div className="form-group">
+              <label htmlFor="wi-image">Waste photo (.jpg, .png, .webp)</label>
+              <input
+                id="wi-image"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+              />
+            </div>
+
+            {previewUrl && (
+              <div style={{ marginBottom: '0.5rem' }}>
+                <img
+                  src={previewUrl}
+                  alt="Waste preview"
+                  style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 8, border: '1px solid #e5e7eb' }}
+                />
+              </div>
+            )}
+
+            <div className="addr-row">
+              <div className="form-group">
+                <label htmlFor="wi-qty">Quantity</label>
+                <input
+                  id="wi-qty"
+                  type="number"
+                  step="0.1"
+                  min="0.001"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="wi-unit">Unit</label>
+                <select id="wi-unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
+                  <option value="kg">kg</option>
+                  <option value="unit">unit</option>
+                  <option value="litre">litre</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="wi-lang">Language</label>
+                <select id="wi-lang" value={language} onChange={(e) => setLanguage(e.target.value)}>
+                  <option value="en">English</option>
+                  <option value="hi">हिंदी (Hindi)</option>
+                  <option value="hinglish">Hinglish</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="wi-notes">Notes (optional)</label>
+              <textarea
+                id="wi-notes"
+                rows={2}
+                placeholder="e.g. rinsed PET bottles, old newspapers, broken phone charger"
+                value={userNotes}
+                onChange={(e) => setUserNotes(e.target.value)}
+              />
+            </div>
+
+            {error && <div className="error-banner">{error}</div>}
+
+            <button type="submit" className="profile-save-btn" disabled={analyzing}>
+              {analyzing ? '⏳ Analyzing with WasteIntel AI…' : '🔍 Analyze Waste'}
+            </button>
+          </form>
+        </section>
+
+        {/* AI Result & Valuation & Pickup Card */}
+        <section className="profile-card">
+          <h3>2. AI Identification, Guidance &amp; Valuation</h3>
+
+          {!activeResult ? (
+            <div className="state-box" style={{ padding: '2rem 1rem' }}>
+              <span className="state-icon">♻️</span>
+              <span>Submit an image to see AI classification, segregation tips, and estimated value.</span>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div>
+                  <strong style={{ fontSize: '1.15rem', textTransform: 'capitalize', color: '#1a472a' }}>
+                    {activeResult.predicted_category}
+                  </strong>
+                  <span style={{ marginLeft: '0.5rem', fontSize: '0.88rem', color: '#555' }}>
+                    Confidence: {(parseFloat(activeResult.confidence_score) * 100).toFixed(0)}%
+                  </span>
+                </div>
+                <span className={`badge ${activeResult.is_ai_fallback ? 'pending' : 'success'}`}>
+                  {activeResult.is_ai_fallback ? 'DEMO FALLBACK' : `LIVE AI (${activeResult.provider_name})`}
+                </span>
+              </div>
+
+              {activeResult.provider_notice && (
+                <div className="price-disclaimer" style={{ marginBottom: 0 }}>
+                  ℹ️ {activeResult.provider_notice}
+                </div>
+              )}
+
+              {activeResult.analysis_summary && <p style={{ margin: 0 }}>{activeResult.analysis_summary}</p>}
+
+              {activeResult.is_uncertain && activeResult.uncertainty_explanation && (
+                <div className="price-disclaimer" style={{ marginBottom: 0 }}>
+                  ⚠️ <strong>Uncertain Classification:</strong> {activeResult.uncertainty_explanation}
+                </div>
+              )}
+
+              <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#d1fae5', background: '#f8fdf9' }}>
+                <p><strong>♻️ Segregation Guidance:</strong> {activeResult.segregation_guidance}</p>
+                <p><strong>🗑️ Disposal Method:</strong> {activeResult.disposal_method}</p>
+                {activeResult.reuse_opportunities?.length > 0 && (
+                  <div style={{ marginTop: '0.4rem' }}>
+                    <strong style={{ fontSize: '0.88rem' }}>💡 Reuse Opportunities:</strong>
+                    <ul style={{ margin: '0.25rem 0 0 1.2rem', padding: 0, fontSize: '0.86rem', color: '#444' }}>
+                      {activeResult.reuse_opportunities.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Smart Valuation Breakdown */}
+              <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none' }}>
+                <strong style={{ color: '#1a472a' }}>💰 Smart Waste Valuation</strong>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
+                  <div>
+                    <small style={{ color: '#888' }}>Material Rate</small>
+                    <div><strong>₹{parseFloat(activeResult.valuation_breakdown?.rate || activeResult.applied_rate).toFixed(2)}</strong> /{activeResult.applied_unit}</div>
+                  </div>
+                  <div>
+                    <small style={{ color: '#888' }}>Submitted Qty</small>
+                    <div><strong>{activeResult.valuation_breakdown?.quantity || activeResult.submitted_quantity}</strong> {activeResult.submitted_unit}</div>
+                  </div>
+                  <div>
+                    <small style={{ color: '#888' }}>Estimated Value</small>
+                    <div style={{ color: '#2d6a4f' }}><strong>₹{parseFloat(activeResult.valuation_breakdown?.estimated_value || activeResult.estimated_value).toFixed(2)}</strong></div>
+                  </div>
+                </div>
+                <p style={{ fontSize: '0.78rem', color: '#78350f', marginTop: '0.5rem', marginBottom: 0 }}>
+                  ⚠️ {activeResult.valuation_disclaimer}
+                </p>
+              </div>
+
+              {/* Request Pickup from Submission */}
+              {activeResult.pickup_detail ? (
+                <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#a7f3d0' }}>
+                  <strong>🚚 Linked Pickup #{String(activeResult.pickup_detail.id).slice(0, 8).toUpperCase()}</strong>
+                  <p>Status: <span className="badge success">{activeResult.pickup_detail.status}</span></p>
+                  <p>Scheduled: {new Date(activeResult.pickup_detail.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                  {parseFloat(activeResult.pickup_detail.actual_collected_weight_kg) > 0 && (
+                    <p>Actual Collected Weight: <strong>{activeResult.pickup_detail.actual_collected_weight_kg} kg</strong> | Payout: <strong>₹{parseFloat(activeResult.pickup_detail.total_payout).toFixed(2)}</strong></p>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleRequestPickup} className="profile-form" style={{ borderTop: '1px solid #eee', paddingTop: '0.75rem' }}>
+                  <strong>3. Request Pickup for This Waste</strong>
+                  {addresses.length === 0 ? (
+                    <div className="error-banner">
+                      No saved address found.{' '}
+                      <button type="button" className="btn-clear" onClick={() => navigate('/profile')}>
+                        Add Address in Profile
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="form-group">
+                      <label htmlFor="wi-addr">Pickup Address</label>
+                      <select id="wi-addr" value={addressId} onChange={(e) => setAddressId(e.target.value)}>
+                        {addresses.map((a) => (
+                          <option key={a.id} value={a.id}>{a.label} — {a.address_line1}, {a.city}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <div className="addr-row">
+                    <div className="form-group">
+                      <label htmlFor="wi-time">Scheduled Date &amp; Time</label>
+                      <input
+                        id="wi-time"
+                        type="datetime-local"
+                        value={scheduledTime}
+                        min={getMinPickupStr()}
+                        onChange={(e) => setScheduledTime(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label htmlFor="wi-pnotes">Pickup Notes</label>
+                      <input
+                        id="wi-pnotes"
+                        placeholder="Gate / landmark"
+                        value={pickupNotes}
+                        onChange={(e) => setPickupNotes(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  {pickupErr && <div className="error-banner">{pickupErr}</div>}
+                  {pickupMsg && <div className="chip" style={{ padding: '0.5rem 0.75rem' }}>{pickupMsg}</div>}
+                  <button
+                    type="submit"
+                    className="schedule-cta-btn"
+                    disabled={requestingPickup || addresses.length === 0}
+                  >
+                    {requestingPickup ? 'Scheduling…' : '🚚 Request Pickup from Submission'}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Submission History */}
+      <section style={{ marginTop: '2rem' }}>
+        <h3 style={{ color: '#1a472a', marginBottom: '0.75rem' }}>Recent Waste Submissions</h3>
+        {submissions.length === 0 ? (
+          <p style={{ color: '#888' }}>No WasteIntel submissions yet.</p>
+        ) : (
+          <div className="pickup-list">
+            {submissions.map((s) => (
+              <div
+                key={s.id}
+                className="pickup-card"
+                style={{ cursor: 'pointer', borderColor: activeResult?.id === s.id ? '#1a472a' : '#f0f0f0' }}
+                onClick={() => { setActiveResult(s); setPickupMsg(''); setPickupErr('') }}
+              >
+                <div className="pickup-header">
+                  <strong style={{ textTransform: 'capitalize' }}>
+                    {s.predicted_category} ({s.submitted_quantity} {s.submitted_unit})
+                  </strong>
+                  <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                    <span className={`badge ${s.is_ai_fallback ? 'pending' : 'success'}`}>
+                      {s.is_ai_fallback ? 'Demo Fallback' : 'Live AI'}
+                    </span>
+                    <span className="badge credit">Est. ₹{parseFloat(s.estimated_value).toFixed(2)}</span>
+                    {s.pickup_detail && <span className="badge success">{s.pickup_detail.status}</span>}
+                  </div>
+                </div>
+                <p>{s.analysis_summary}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

@@ -7,6 +7,10 @@ from django.conf import settings
 
 
 class CustomerProfile(models.Model):
+    class CustomerType(models.TextChoices):
+        HOUSEHOLD = 'HOUSEHOLD', 'Household'
+        BUSINESS = 'BUSINESS', 'Local Business'
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -15,6 +19,12 @@ class CustomerProfile(models.Model):
     )
     first_name = models.CharField(max_length=50, blank=True)
     last_name = models.CharField(max_length=50, blank=True)
+    customer_type = models.CharField(
+        max_length=20,
+        choices=CustomerType.choices,
+        default=CustomerType.HOUSEHOLD,
+    )
+    business_name = models.CharField(max_length=120, blank=True)
     avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -42,6 +52,9 @@ class Address(models.Model):
 
     class Meta:
         ordering = ['-is_default', 'label']
+        indexes = [
+            models.Index(fields=['customer', 'is_default'], name='cust_addr_cust_default_idx'),
+        ]
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   getProfile, getBalance, getPickupHistory,
-  getCategories, requestPickup, getAddresses,
+  getCategories, getPublicCategories, requestPickup, getAddresses,
 } from '../api/services'
 import heroImg from '../assets/hero-bottle.jpg'
 import logoIcon from '../assets/trashhood-icon.png'
@@ -161,13 +161,20 @@ export default function Dashboard() {
   const [showModal, setShowModal] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
 
+  const isGuest = localStorage.getItem('guest_mode') === 'true'
+  const hasToken = Boolean(localStorage.getItem('access_token'))
+
   useEffect(() => {
+    if (!hasToken && isGuest) {
+      getPublicCategories().then(({ data }) => setCategories((data.results || data).slice(0, 6))).catch(() => {})
+      return
+    }
     getProfile().then(({ data }) => setProfile(data)).catch(() => {})
     getBalance().then(({ data }) => setBalance(data.balance)).catch(() => {})
     getPickupHistory().then(({ data }) => setPickupCount((data.results || data).length)).catch(() => {})
     getCategories().then(({ data }) => setCategories((data.results || data).slice(0, 6))).catch(() => {})
     getAddresses().then(({ data }) => setAddresses(data.results || data)).catch(() => {})
-  }, [])
+  }, [hasToken, isGuest])
 
   const handleSuccess = () => {
     setShowModal(false)
@@ -222,7 +229,7 @@ export default function Dashboard() {
             {[
               { icon: '💰', label: 'Wallet Balance', value: `₹${parseFloat(balance || 0).toFixed(2)}` },
               { icon: '🚚', label: 'Total Pickups', value: pickupCount },
-              { icon: '✅', label: 'Account Status', value: 'Active' },
+              { icon: '✅', label: 'Account Status', value: isGuest ? 'Guest' : 'Active' },
               { icon: '🎁', label: 'Referral Bonus', value: '₹0.00' },
             ].map((s) => (
               <div className="stat-card" key={s.label}>
@@ -238,8 +245,10 @@ export default function Dashboard() {
           <div className="quick-actions" style={{ marginTop: '1.75rem' }}>
             {[
               { icon: '📅', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
+              { icon: '🤖', label: 'WasteIntel AI', action: () => navigate('/waste-intel') },
               { icon: '📦', label: 'Browse Catalog', action: () => navigate('/catalog') },
               { icon: '🚚', label: 'Track Pickups', action: () => navigate('/pickups') },
+              { icon: '📊', label: 'Analytics', action: () => navigate('/analytics') },
               { icon: '💰', label: 'My Wallet', action: () => navigate('/wallet') },
               { icon: '💎', label: 'Price List', action: () => navigate('/prices') },
             ].map((q) => (

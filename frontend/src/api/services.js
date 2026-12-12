@@ -11,6 +11,8 @@ export const verifyOTP = (phone_number, otp_code) =>
 export const socialLogin = (provider, id_token, name = {}) =>
   api.post('/auth/social/', { provider, id_token, ...name })
 
+export const guestLogin = () => api.post('/auth/guest/')
+
 export const getMe = () => api.get('/auth/me/')
 export const refreshToken = (refresh) => api.post('/auth/token/refresh/', { refresh })
 
@@ -57,3 +59,16 @@ export const updateLocation = (lat, long) => api.post('/collectors/location/', {
 export const getBalance = () => api.get('/wallet/balance/')
 export const getTransactions = (params) => api.get('/wallet/transactions/', { params })
 export const requestWithdraw = (amount) => api.post('/wallet/withdraw/', { amount })
+
+// WasteIntel AI
+export const getMaterialRates = () => api.get('/wasteintel/rates/')
+export const updateMaterialRate = (id, data) => api.patch(`/wasteintel/rates/${id}/`, data)
+export const analyzeWaste = (formData) =>
+  api.post('/wasteintel/analyze/', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+export const getWasteSubmissions = () => api.get('/wasteintel/submissions/')
+export const getWasteSubmission = (id) => api.get(`/wasteintel/submissions/${id}/`)
+export const requestPickupFromSubmission = (id, data) =>
+  api.post(`/wasteintel/submissions/${id}/request-pickup/`, data)
+export const getWasteAnalytics = () => api.get('/wasteintel/analytics/')

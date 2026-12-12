@@ -1,3 +1,5 @@
+from decimal import Decimal
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
 from apps.catalog.models import ScrapCategory
@@ -23,10 +25,10 @@ class PickupItemSerializer(serializers.ModelSerializer):
 class PickupItemWriteSerializer(serializers.Serializer):
     category = serializers.UUIDField()
     estimated_weight_kg = serializers.DecimalField(
-        max_digits=8, decimal_places=3, required=False, default=0
+        max_digits=8, decimal_places=3, required=False, default=0, min_value=Decimal('0.000')
     )
     actual_weight_kg = serializers.DecimalField(
-        max_digits=8, decimal_places=3, required=False
+        max_digits=8, decimal_places=3, required=False, min_value=Decimal('0.000')
     )
 
     def validate_category(self, value):
@@ -49,16 +51,20 @@ class PickupRequestSerializer(serializers.ModelSerializer):
     pickup_address_detail = AddressSerializer(source='pickup_address', read_only=True)
     assigned_collector_detail = serializers.SerializerMethodField()
     distance_km = serializers.SerializerMethodField()
+    waste_submission_id = serializers.SerializerMethodField()
+    customer_type = serializers.CharField(source='customer.customer_type', read_only=True)
+    customer_business_name = serializers.CharField(source='customer.business_name', read_only=True)
 
     class Meta:
         model = PickupRequest
         fields = [
-            'id', 'customer', 'assigned_collector', 'assigned_collector_detail',
+            'id', 'customer', 'customer_type', 'customer_business_name',
+            'assigned_collector', 'assigned_collector_detail',
             'pickup_address', 'pickup_address_detail',
             'status', 'scheduled_time', 'estimated_payout', 'total_payout',
             'notes', 'cancellation_reason',
             'assigned_at', 'started_at', 'arrived_at', 'completed_at', 'cancelled_at',
-            'items', 'events', 'distance_km', 'created_at', 'updated_at',
+            'items', 'events', 'distance_km', 'waste_submission_id', 'created_at', 'updated_at',
         ]
         read_only_fields = [
             'id', 'customer', 'assigned_collector', 'status',
@@ -66,6 +72,13 @@ class PickupRequestSerializer(serializers.ModelSerializer):
             'assigned_at', 'started_at', 'arrived_at', 'completed_at', 'cancelled_at',
             'created_at', 'updated_at',
         ]
+
+    def get_waste_submission_id(self, obj):
+        try:
+            sub = obj.waste_submission
+            return str(sub.id) if sub else None
+        except ObjectDoesNotExist:
+            return None
 
     def get_assigned_collector_detail(self, obj):
         collector = obj.assigned_collector
@@ -122,7 +135,15 @@ class WeighItemsSerializer(serializers.Serializer):
     def validate_items(self, value):
         if not value:
             raise serializers.ValidationError('At least one item is required.')
+        seen_categories = set()
         for row in value:
-            if row.get('actual_weight_kg') is None:
+            actual = row.get('actual_weight_kg')
+            if actual is None:
                 raise serializers.ValidationError('actual_weight_kg is required for each item.')
+            if actual <= 0:
+                raise serializers.ValidationError('actual_weight_kg must be greater than zero.')
+            cat = str(row.get('category'))
+            if cat in seen_categories:
+                raise serializers.ValidationError('Duplicate category in weighed items.')
+            seen_categories.add(cat)
         return value

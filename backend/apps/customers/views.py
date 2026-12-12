@@ -12,7 +12,7 @@ class CustomerProfileView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         profile, _ = CustomerProfile.objects.get_or_create(user=self.request.user)
-        return profile
+        return CustomerProfile.objects.prefetch_related('addresses').get(pk=profile.pk)
 
 
 class AddressListCreateView(generics.ListCreateAPIView):

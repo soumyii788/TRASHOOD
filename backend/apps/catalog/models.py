@@ -50,6 +50,9 @@ class ScrapCategory(models.Model):
         verbose_name = 'Scrap Category'
         verbose_name_plural = 'Scrap Categories'
         ordering = ['sort_order', 'name']
+        indexes = [
+            models.Index(fields=['is_active', 'sort_order'], name='catalog_cat_active_sort_idx'),
+        ]
 
     def __str__(self):
         return f"{self.name} (₹{self.base_price_per_kg}/{self.unit})"

@@ -226,28 +226,44 @@
 }
 
 .login-card input[type="tel"],
-.login-card input[type="text"] {
+.login-card input[type="text"],
+.login-card .field-select {
   width: 100%;
-  padding: 0.8rem 1rem;
-  border: 2px solid #e2e8e2;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 2px solid #cbd5cb;
   border-radius: 10px;
-  font-size: 1rem;
+  font: inherit;
+  font-size: max(1rem, 1em);
   color: #1a1f1a;
   background: #fafafa;
   transition: border-color 0.18s, box-shadow 0.18s;
   margin-bottom: 1rem;
 }
 
-.login-card input:focus {
-  outline: none;
+.login-card input:focus-visible,
+.login-card .field-select:focus-visible,
+.login-card button:focus-visible,
+.login-card a:focus-visible {
+  outline: 3px solid #2d6a4f;
+  outline-offset: 2px;
+}
+
+.login-card input:focus,
+.login-card .field-select:focus {
   border-color: #2d6a4f;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
 }
 
+.login-card input[aria-invalid="true"] {
+  border-color: #d93025;
+}
+
 /* ─── Primary button ──────────────────────────────────────── */
 .btn-primary {
   width: 100%;
+  min-height: 48px;
   background: #2d6a4f;
   color: #fff;
   border: none;
@@ -294,7 +310,7 @@
   color: #1a472a;
 }
 
-/* ─── Error message ───────────────────────────────────────── */
+/* ─── Error & dev hint messages ───────────────────────────── */
 .login-error {
   font-size: 0.85rem;
   color: #d93025;
@@ -302,6 +318,16 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+.login-hint {
+  font-size: 0.85rem;
+  color: #1b4332;
+  background: #e9f5ee;
+  border: 1px solid #b7e4c7;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: -0.35rem 0 0.85rem;
 }
 
 /* ─── Divider ─────────────────────────────────────────────── */
@@ -322,6 +348,44 @@
   flex: 1;
   height: 1px;
   background: #e8eae8;
+}
+
+/* ─── Guest button & social note ──────────────────────────── */
+.guest-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a472a;
+  background: #eef6f0;
+  border: 2px solid #95d5b2;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.guest-btn:hover:not(:disabled) {
+  background: #dff0e5;
+  border-color: #52b788;
+  transform: translateY(-1px);
+}
+
+.guest-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.social-note {
+  font-size: 0.82rem;
+  color: #666;
+  text-align: center;
+  margin: 0.25rem 0 0.5rem;
+  line-height: 1.45;
 }
 
 /* ─── Social buttons ──────────────────────────────────────── */

@@ -7,6 +7,8 @@ const STATUS_COLOR = {
   REQUESTED: '#f6ad55',
   ASSIGNED: '#63b3ed',
   ON_THE_WAY: '#68d391',
+  ARRIVED: '#38b2ac',
+  WEIGHING: '#805ad5',
   COMPLETED: '#48bb78',
   CANCELLED: '#fc8181',
 }
@@ -15,6 +17,8 @@ const STATUS_LABEL = {
   REQUESTED: 'Requested',
   ASSIGNED: 'Assigned',
   ON_THE_WAY: 'On The Way',
+  ARRIVED: 'Arrived',
+  WEIGHING: 'Weighing',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
 }
@@ -87,11 +91,14 @@ export default function Pickups() {
               {p.notes && <p>📝 {p.notes}</p>}
               {p.items?.length > 0 && (
                 <div className="pickup-items">
-                  {p.items.map((item) => (
-                    <span key={item.id} className="chip">
-                      {item.category_name} — {item.actual_weight_kg} kg
-                    </span>
-                  ))}
+                  {p.items.map((item) => {
+                    const hasActual = parseFloat(item.actual_weight_kg) > 0
+                    return (
+                      <span key={item.id} className="chip">
+                        {item.category_name} — {hasActual ? `${item.actual_weight_kg} ${item.unit || 'kg'}` : `est. ${item.estimated_weight_kg} ${item.unit || 'kg'}`}
+                      </span>
+                    )
+                  })}
                 </div>
               )}
             </div>

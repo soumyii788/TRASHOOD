@@ -1,13 +1,14 @@
-from django.db.models import Sum
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import ValidationError
 from decimal import Decimal
+from django.db import transaction
+from django.db.models import Sum, Q
+from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Transaction
-from .serializers import TransactionSerializer
+from .serializers import TransactionSerializer, WithdrawSerializer
 
 
 class WalletBalanceView(APIView):
@@ -16,16 +17,23 @@ class WalletBalanceView(APIView):
 
     def get(self, request):
         user = request.user
-        qs = Transaction.objects.filter(user=user)
-        credits = qs.filter(
-            txn_type=Transaction.TxnType.CREDIT, status=Transaction.TxnStatus.SUCCESS
-        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
-        debits = qs.filter(
-            txn_type=Transaction.TxnType.DEBIT, status=Transaction.TxnStatus.SUCCESS
-        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
-        pending = qs.filter(status=Transaction.TxnStatus.PENDING).aggregate(
-            total=Sum('amount')
-        )['total'] or Decimal('0')
+        totals = Transaction.objects.filter(user=user).aggregate(
+            credits=Sum(
+                'amount',
+                filter=Q(txn_type=Transaction.TxnType.CREDIT, status=Transaction.TxnStatus.SUCCESS),
+            ),
+            debits=Sum(
+                'amount',
+                filter=Q(txn_type=Transaction.TxnType.DEBIT, status=Transaction.TxnStatus.SUCCESS),
+            ),
+            pending=Sum(
+                'amount',
+                filter=Q(status=Transaction.TxnStatus.PENDING),
+            ),
+        )
+        credits = totals['credits'] or Decimal('0.00')
+        debits = totals['debits'] or Decimal('0.00')
+        pending = totals['pending'] or Decimal('0.00')
 
         return Response({
             'balance': credits - debits,
@@ -41,12 +49,12 @@ class TransactionListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = Transaction.objects.filter(user=self.request.user)
+        qs = Transaction.objects.filter(user=self.request.user).select_related('pickup')
         txn_type = self.request.query_params.get('txn_type')
         txn_status = self.request.query_params.get('status')
-        if txn_type:
+        if txn_type and txn_type.upper() in Transaction.TxnType.values:
             qs = qs.filter(txn_type=txn_type.upper())
-        if txn_status:
+        if txn_status and txn_status.upper() in Transaction.TxnStatus.values:
             qs = qs.filter(status=txn_status.upper())
         return qs
 
@@ -55,21 +63,26 @@ class WalletWithdrawView(APIView):
     """POST /api/v1/wallet/withdraw/ – Request a debit of available balance."""
     permission_classes = [IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request):
-        try:
-            amount = Decimal(str(request.data.get('amount', '0')))
-        except Exception as exc:
-            raise ValidationError({'amount': 'Invalid amount.'}) from exc
-        if amount <= 0:
-            raise ValidationError({'amount': 'Amount must be greater than zero.'})
+        serializer = WithdrawSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        amount = serializer.validated_data['amount']
 
-        credits = Transaction.objects.filter(
-            user=request.user, txn_type='CREDIT', status='SUCCESS'
-        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
-        debits = Transaction.objects.filter(
-            user=request.user, txn_type='DEBIT', status='SUCCESS'
-        ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+        totals = Transaction.objects.filter(user=request.user).aggregate(
+            credits=Sum(
+                'amount',
+                filter=Q(txn_type=Transaction.TxnType.CREDIT, status=Transaction.TxnStatus.SUCCESS),
+            ),
+            debits=Sum(
+                'amount',
+                filter=Q(txn_type=Transaction.TxnType.DEBIT, status=Transaction.TxnStatus.SUCCESS),
+            ),
+        )
+        credits = totals['credits'] or Decimal('0.00')
+        debits = totals['debits'] or Decimal('0.00')
         balance = credits - debits
+
         if amount > balance:
             raise ValidationError({'amount': 'Insufficient wallet balance.'})
 

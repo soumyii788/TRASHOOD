@@ -26,6 +26,7 @@ TRANSITIONS = {
     },
     PickupRequest.Status.ON_THE_WAY: {
         PickupRequest.Status.ARRIVED,
+        PickupRequest.Status.WEIGHING,
         PickupRequest.Status.COMPLETED,  # legacy one-step complete
         PickupRequest.Status.CANCELLED,
     },
@@ -82,7 +83,7 @@ def recompute_payouts(pickup):
     """Refresh estimated and actual totals from line items."""
     estimated = Decimal('0.00')
     actual = Decimal('0.00')
-    for item in pickup.items.all():
+    for item in PickupItem.objects.filter(pickup=pickup):
         estimated += _line_price(item.estimated_weight_kg, item.unit_price)
         if item.actual_weight_kg and item.actual_weight_kg > 0:
             actual += _line_price(item.actual_weight_kg, item.unit_price)

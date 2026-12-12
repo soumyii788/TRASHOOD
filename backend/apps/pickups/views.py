@@ -1,11 +1,12 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.permissions import IsCustomer, IsCollector
+from apps.accounts.models import CollectorProfile
 from apps.customers.models import CustomerProfile
 from apps.pickups.models import PickupRequest
 from apps.pickups.serializers import (
@@ -20,6 +21,11 @@ from apps.pickups import services
 
 def _customer_profile(user):
     profile, _ = CustomerProfile.objects.get_or_create(user=user)
+    return profile
+
+
+def _collector_profile(user):
+    profile, _ = CollectorProfile.objects.get_or_create(user=user)
     return profile
 
 
@@ -49,7 +55,7 @@ class RequestPickupView(APIView):
 
 
 class PickupHistoryView(generics.ListAPIView):
-    """GET /api/v1/pickups/history/ – View previous pickups. Optional ?status="""
+    """GET /api/v1/pickups/history/ – View previous pickups. Optional ?status=, ?from_date=, ?to_date="""
     serializer_class = PickupRequestSerializer
     permission_classes = [IsAuthenticated, IsCustomer]
 
@@ -58,7 +64,19 @@ class PickupHistoryView(generics.ListAPIView):
         qs = _pickup_qs().filter(customer=profile)
         status_filter = self.request.query_params.get('status')
         if status_filter:
-            qs = qs.filter(status=status_filter.upper())
+            upper_status = status_filter.upper()
+            if upper_status in PickupRequest.Status.values:
+                qs = qs.filter(status=upper_status)
+            else:
+                raise ValidationError({'status': f"Invalid status '{status_filter}'."})
+
+        from_date = self.request.query_params.get('from_date')
+        if from_date:
+            qs = qs.filter(scheduled_time__date__gte=from_date)
+        to_date = self.request.query_params.get('to_date')
+        if to_date:
+            qs = qs.filter(scheduled_time__date__lte=to_date)
+
         return qs
 
 
@@ -82,7 +100,7 @@ class ActivePickupView(generics.ListAPIView):
 
 
 class PickupDetailView(APIView):
-    """GET /api/v1/pickups/<id>/ – Pickup detail for customer or assigned collector."""
+    """GET /api/v1/pickups/<id>/ – Pickup detail for customer, assigned collector, or nearby applicants."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
@@ -93,18 +111,25 @@ class PickupDetailView(APIView):
             hasattr(user, 'collector_profile')
             and pickup.assigned_collector_id == user.collector_profile.id
         )
-        if not (is_owner or is_assignee or user.role == 'ADMIN'):
+        is_available_requested = (
+            user.role == 'COLLECTOR' and pickup.status == PickupRequest.Status.REQUESTED
+        )
+        if not (is_owner or is_assignee or is_available_requested or user.role == 'ADMIN'):
             raise PermissionDenied('You cannot view this pickup.')
         return Response(PickupRequestSerializer(pickup).data)
 
 
 class CancelPickupView(APIView):
     """POST /api/v1/pickups/<id>/cancel/"""
-    permission_classes = [IsAuthenticated, IsCustomer]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
-        profile = _customer_profile(request.user)
-        pickup = get_object_or_404(_pickup_qs(), pk=pk, customer=profile)
+        pickup = get_object_or_404(_pickup_qs(), pk=pk)
+        is_owner = hasattr(request.user, 'customer_profile') and pickup.customer_id == request.user.customer_profile.id
+        is_admin = request.user.role == 'ADMIN'
+        if not (is_owner or is_admin):
+            raise PermissionDenied('You cannot cancel this pickup.')
+
         serializer = CancelPickupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         pickup = services.cancel_pickup(
@@ -123,7 +148,7 @@ class NearbyJobsView(APIView):
     permission_classes = [IsAuthenticated, IsCollector]
 
     def get(self, request):
-        collector = request.user.collector_profile
+        collector = _collector_profile(request.user)
         radius = request.query_params.get('radius_km', 15)
         lat = request.query_params.get('lat', collector.current_lat)
         lon = request.query_params.get('long', collector.current_long)
@@ -136,14 +161,23 @@ class NearbyJobsView(APIView):
 
 
 class AssignedJobsView(generics.ListAPIView):
-    """GET /api/v1/collectors/jobs/assigned/"""
+    """GET /api/v1/collectors/jobs/assigned/ – Optional ?status="""
     serializer_class = PickupRequestSerializer
     permission_classes = [IsAuthenticated, IsCollector]
 
     def get_queryset(self):
-        return _pickup_qs().filter(assigned_collector=self.request.user.collector_profile).exclude(
+        collector = _collector_profile(self.request.user)
+        qs = _pickup_qs().filter(assigned_collector=collector).exclude(
             status__in=[PickupRequest.Status.CANCELLED]
         )
+        status_filter = self.request.query_params.get('status')
+        if status_filter:
+            upper_status = status_filter.upper()
+            if upper_status in PickupRequest.Status.values:
+                qs = qs.filter(status=upper_status)
+            else:
+                raise ValidationError({'status': f"Invalid status '{status_filter}'."})
+        return qs
 
 
 class AcceptJobView(APIView):
@@ -151,7 +185,8 @@ class AcceptJobView(APIView):
     permission_classes = [IsAuthenticated, IsCollector]
 
     def post(self, request, pk):
-        pickup = services.accept_job(pickup_id=pk, collector=request.user.collector_profile)
+        collector = _collector_profile(request.user)
+        pickup = services.accept_job(pickup_id=pk, collector=collector)
         pickup = _pickup_qs().get(pk=pickup.pk)
         return Response(PickupRequestSerializer(pickup).data)
 
@@ -162,11 +197,15 @@ class UpdateJobStatusView(APIView):
 
     def patch(self, request, pk):
         pickup = get_object_or_404(_pickup_qs(), pk=pk)
+        collector = _collector_profile(request.user)
+        if pickup.assigned_collector_id != collector.id:
+            raise PermissionDenied('This job is not assigned to you.')
+
         serializer = JobStatusSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
         pickup = services.collector_advance(
             pickup=pickup,
-            collector=request.user.collector_profile,
+            collector=collector,
             to_status=serializer.validated_data.get('status'),
             note=serializer.validated_data.get('note', ''),
         )
@@ -180,11 +219,15 @@ class WeighJobView(APIView):
 
     def post(self, request, pk):
         pickup = get_object_or_404(_pickup_qs(), pk=pk)
+        collector = _collector_profile(request.user)
+        if pickup.assigned_collector_id != collector.id:
+            raise PermissionDenied('This job is not assigned to you.')
+
         serializer = WeighItemsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         pickup = services.weigh_items(
             pickup=pickup,
-            collector=request.user.collector_profile,
+            collector=collector,
             items=serializer.validated_data['items'],
         )
         pickup = _pickup_qs().get(pk=pickup.pk)
@@ -197,7 +240,8 @@ class CompleteJobView(APIView):
 
     def post(self, request, pk):
         pickup = get_object_or_404(_pickup_qs(), pk=pk)
-        if pickup.assigned_collector_id != request.user.collector_profile.id:
+        collector = _collector_profile(request.user)
+        if pickup.assigned_collector_id != collector.id:
             raise PermissionDenied('This job is not assigned to you.')
         pickup = services.complete_pickup(pickup=pickup, actor=request.user)
         pickup = _pickup_qs().get(pk=pickup.pk)
