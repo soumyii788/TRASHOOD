@@ -4,18 +4,20 @@ import './Page.css'
 
 const UNIT_LABELS = { kg: '/kg', unit: '/unit', litre: '/litre' }
 
-function catEmoji(name) {
+function catCode(name) {
   const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return '🔩'
-  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
-  if (n.includes('plastic')) return '🧴'
-  if (n.includes('copper')) return '🟤'
-  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
-  if (n.includes('e-waste') || n.includes('electron')) return '💻'
-  if (n.includes('glass')) return '🫙'
-  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
-  if (n.includes('wood')) return '🪵'
-  return '♻️'
+  if (n.includes('iron') || n.includes('steel')) return 'FE'
+  if (n.includes('copper')) return 'CU'
+  if (n.includes('aluminium') || n.includes('aluminum')) return 'AL'
+  if (n.includes('metal')) return 'MT'
+  if (n.includes('paper') || n.includes('newspaper')) return 'PP'
+  if (n.includes('card')) return 'CB'
+  if (n.includes('plastic')) return 'PL'
+  if (n.includes('e-waste') || n.includes('electron')) return 'EW'
+  if (n.includes('glass')) return 'GL'
+  if (n.includes('rubber') || n.includes('tyre')) return 'RB'
+  if (n.includes('wood')) return 'WD'
+  return 'RC'
 }
 
 export default function PriceList() {
@@ -64,7 +66,7 @@ export default function PriceList() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">💰 Scrap Price List</h2>
+      <h2 className="page-heading">Scrap Price List</h2>
       <p className="page-subtitle">
         Browse current rates by scrap category.
       </p>
@@ -73,7 +75,7 @@ export default function PriceList() {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="🔍  Search categories or items…"
+          placeholder="Search categories or items…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -87,9 +89,9 @@ export default function PriceList() {
         )}
         <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
           <option value="default">Default order</option>
-          <option value="name">A → Z</option>
-          <option value="price-asc">Price: Low → High</option>
-          <option value="price-desc">Price: High → Low</option>
+          <option value="name">A to Z</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
         </select>
       </div>
 
@@ -107,9 +109,8 @@ export default function PriceList() {
       {/* Empty */}
       {!loading && !error && filtered.length === 0 && (
         <div className="state-box">
-          <span className="state-icon">🔍</span>
           <span>No results for "<strong>{search}</strong>"</span>
-          <button className="btn-clear" onClick={() => { setSearch(''); setUnitFilter('all') }}>
+          <button type="button" className="btn-clear" onClick={() => { setSearch(''); setUnitFilter('all') }}>
             Clear filters
           </button>
         </div>
@@ -122,7 +123,7 @@ export default function PriceList() {
           <table className="price-table">
             <thead>
               <tr>
-                <th style={{ width: 40 }} />
+                <th style={{ width: 48 }} />
                 <th>Category</th>
                 <th>Description</th>
                 <th>Accepted Items</th>
@@ -132,7 +133,13 @@ export default function PriceList() {
             <tbody>
               {filtered.map((cat) => (
                 <tr key={cat.id}>
-                  <td className="emoji-col">{cat.icon ? <img src={cat.icon} alt="" width={32} /> : catEmoji(cat.name)}</td>
+                  <td className="emoji-col">
+                    {cat.icon ? (
+                      <img src={cat.icon} alt="" width={32} />
+                    ) : (
+                      <span className="cat-code-badge cat-code-badge--sm">{catCode(cat.name)}</span>
+                    )}
+                  </td>
                   <td className="cat-name-col"><strong>{cat.name}</strong></td>
                   <td className="desc-col">{cat.description || '—'}</td>
                   <td className="items-col">
@@ -154,7 +161,7 @@ export default function PriceList() {
           </table>
 
           <p className="catalog-footer-note">
-            Prices last updated by admin. Contact us to schedule a free pickup: 📞 <a href="tel:+916306503294">+91 63065 03294</a>
+            Contact support to schedule a pickup: <a href="tel:+916306503294">+91 63065 03294</a>
           </p>
         </>
       )}

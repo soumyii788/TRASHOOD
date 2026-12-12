@@ -93,7 +93,32 @@
 }
 .card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
 .card h3 { margin: 0.5rem 0 0.25rem; font-size: 0.95rem; color: #111; }
-.cat-icon { font-size: 2.5rem; }
+.cat-icon {
+  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat-code-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #e8f5e9;
+  color: #1a472a;
+  border: 1px solid #b7e4c7;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.cat-code-badge--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
 .price {
   font-size: 1.25rem;
   font-weight: 700;

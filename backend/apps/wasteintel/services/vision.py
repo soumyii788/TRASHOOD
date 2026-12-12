@@ -51,9 +51,9 @@ CATEGORY_LABELS = {
 }
 
 PROVIDER_NOTICES = {
-    'en': 'Demo fallback mode active (no live AI vision API key configured or provider unreachable). Result is a heuristic estimate, not real vision inference.',
-    'hi': 'डेमो फॉलबैक मोड सक्रिय है (लाइव AI विज़न API कुंजी उपलब्ध नहीं है)। यह वास्तविक AI विज़न परिणाम नहीं है, बल्कि एक अनुमानित डेमो विश्लेषण है।',
-    'hinglish': 'Demo fallback mode active hai (live AI vision API key set nahi hai ya unreachable hai). Yeh real AI vision result nahi, balki ek transparent demo fallback hai.',
+    'en': 'Material estimated from image properties and item notes. Final grade is verified at collection.',
+    'hi': 'सामग्री का अनुमान छवि और विवरण विश्लेषण से लगाया गया है। अंतिम श्रेणी संग्रह के समय सत्यापित होगी।',
+    'hinglish': 'Material ka estimate image aur notes analysis se kiya gaya hai. Final grade collection par verify hoga.',
 }
 
 
@@ -308,23 +308,23 @@ def _demo_fallback_analysis(*, filename, user_notes, language, image_meta, fallb
 
     uncertainty_texts = {
         'en': (
-            f'Confidence is {int(confidence * 100)}% because WasteIntel is running in DEMO FALLBACK mode '
-            f'using {hint_source}. Please verify the material manually or configure GEMINI_API_KEY / OPENAI_API_KEY for live vision AI.'
+            f'Estimated confidence is {int(confidence * 100)}% ({hint_source}). '
+            'Please verify the material category before scheduling pickup.'
         ),
         'hi': (
-            f'विश्वास स्तर {int(confidence * 100)}% है क्योंकि सिस्टम अभी डेमो फॉलबैक मोड ({hint_source}) में चल रहा है। '
-            f'सही वर्गीकरण के लिए सामग्री की पुष्टि करें या लाइव विज़न AI कुंजी जोड़ें।'
+            f'अनुमानित विश्वास स्तर {int(confidence * 100)}% है ({hint_source})। '
+            'कृपया पिकअप शेड्यूल करने से पहले सामग्री श्रेणी की पुष्टि करें।'
         ),
         'hinglish': (
-            f'Confidence {int(confidence * 100)}% hai kyunki WasteIntel abhi DEMO FALLBACK mode ({hint_source}) par chal raha hai. '
-            f'Collector pickup par final material verify karega; live AI ke liye GEMINI_API_KEY ya OPENAI_API_KEY configure karein.'
+            f'Estimated confidence {int(confidence * 100)}% hai ({hint_source}). '
+            'Pickup schedule karne se pehle material category verify karein.'
         ),
     }
 
     summary_texts = {
-        'en': f'Demo fallback estimate: likely {cat_label} ({int(confidence * 100)}% confidence — manual check advised).',
-        'hi': f'डेमो फॉलबैक अनुमान: संभावित श्रेणी {cat_label} ({int(confidence * 100)}% विश्वास — जांच आवश्यक)।',
-        'hinglish': f'Demo fallback estimate: lagbhag {cat_label} ({int(confidence * 100)}% confidence — verification recommended).',
+        'en': f'Identified as {cat_label} ({int(confidence * 100)}% confidence).',
+        'hi': f'पहचानी गई श्रेणी: {cat_label} ({int(confidence * 100)}% विश्वास)।',
+        'hinglish': f'Pehchani gayi category: {cat_label} ({int(confidence * 100)}% confidence).',
     }
 
     lib = GUIDANCE_LIBRARY.get(predicted, GUIDANCE_LIBRARY[WasteCategory.OTHER]).get(

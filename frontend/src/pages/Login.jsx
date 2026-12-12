@@ -9,10 +9,10 @@ import recycleBag from '../assets/recycle-bag.jpg'
 import './Login.css'
 
 const TRASH_IMAGES = [
-  { src: heroBottle,  label: '♻️ Bottles & Cans' },
-  { src: heroRecycle, label: '📦 Paper & Cardboard' },
-  { src: recycleBag,  label: '🛍️ Plastic Bags' },
-  { src: heroBg,      label: '🌱 E-Waste & More' },
+  { src: heroBottle,  label: 'Bottles & Cans' },
+  { src: heroRecycle, label: 'Paper & Cardboard' },
+  { src: recycleBag,  label: 'Plastic Packaging' },
+  { src: heroBg,      label: 'E-Waste & Metals' },
 ]
 
 const PLACEHOLDER_CLIENT_IDS = new Set([
@@ -63,8 +63,9 @@ async function signInWithGoogle(credentialResponse, setSocialLoading, setError) 
     const { data } = await socialLogin('google', credentialResponse.credential)
     localStorage.setItem('access_token', data.access)
     localStorage.setItem('refresh_token', data.refresh)
+    localStorage.setItem('user_role', data.user?.role || 'CUSTOMER')
     localStorage.removeItem('guest_mode')
-    window.location.href = '/'
+    window.location.href = data.user?.role === 'COLLECTOR' ? '/collector' : '/'
   } catch (err) {
     setError(err.response?.data?.error || 'Google sign-in failed. Please try again.')
     setSocialLoading(false)
@@ -82,8 +83,9 @@ async function signInWithApple(event, setSocialLoading, setError) {
     const { data } = await socialLogin('apple', idToken)
     localStorage.setItem('access_token', data.access)
     localStorage.setItem('refresh_token', data.refresh)
+    localStorage.setItem('user_role', data.user?.role || 'CUSTOMER')
     localStorage.removeItem('guest_mode')
-    window.location.href = '/'
+    window.location.href = data.user?.role === 'COLLECTOR' ? '/collector' : '/'
   } catch (err) {
     setError(err.response?.data?.error || 'Apple sign-in failed. Please try again.')
     setSocialLoading(false)
@@ -135,10 +137,12 @@ export default function Login() {
     setLoading(true)
     try {
       const { data } = await verifyOTP(phone, otp)
+      const userRole = data.user?.role || role || 'CUSTOMER'
       localStorage.setItem('access_token', data.access)
       localStorage.setItem('refresh_token', data.refresh)
+      localStorage.setItem('user_role', userRole)
       localStorage.removeItem('guest_mode')
-      navigate('/')
+      navigate(userRole === 'COLLECTOR' ? '/collector' : '/')
     } catch (err) {
       setError(err.response?.data?.detail || 'Invalid or expired OTP.')
     } finally {
@@ -153,6 +157,7 @@ export default function Login() {
       const { data } = await guestLogin()
       localStorage.setItem('access_token', data.access)
       localStorage.setItem('refresh_token', data.refresh)
+      localStorage.setItem('user_role', 'CUSTOMER')
       localStorage.setItem('guest_mode', 'true')
       navigate('/')
     } catch (err) {
@@ -160,6 +165,7 @@ export default function Login() {
       if (statusCode === 403 || statusCode === 404) {
         localStorage.removeItem('access_token')
         localStorage.removeItem('refresh_token')
+        localStorage.setItem('user_role', 'CUSTOMER')
         localStorage.setItem('guest_mode', 'true')
         navigate('/')
         return
@@ -254,9 +260,9 @@ export default function Login() {
           </div>
 
           <ul className="login-bullets">
-            <li>✓ Free doorstep pickup</li>
-            <li>✓ Instant wallet credit</li>
-            <li>✓ Transparent rates</li>
+            <li>Free doorstep scrap pickup</li>
+            <li>Instant digital wallet payout</li>
+            <li>Transparent weighing &amp; rates</li>
           </ul>
         </div>
       </div>
@@ -265,8 +271,8 @@ export default function Login() {
         <div className="login-card">
           {step === 'phone' ? (
             <form onSubmit={handleSendOTP} noValidate>
-              <h2>Welcome back 👋</h2>
-              <p className="login-sub">Sign in or create an account in seconds</p>
+              <h2>Sign in to Trashhood</h2>
+              <p className="login-sub">Access your customer or collector account</p>
 
               <label className="field-label" htmlFor="phone">Phone number</label>
               <input

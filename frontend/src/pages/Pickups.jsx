@@ -40,10 +40,10 @@ export default function Pickups() {
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
         <div>
-          <h2 className="page-heading">🚚 My Pickups</h2>
+          <h2 className="page-heading">My Pickups</h2>
           <p className="page-subtitle" style={{ margin: 0 }}>Track all your scrap collection requests.</p>
         </div>
-        <button className="schedule-cta-btn" onClick={() => navigate('/')}>
+        <button type="button" className="schedule-cta-btn" onClick={() => navigate('/')}>
           + Schedule Pickup
         </button>
       </div>
@@ -62,12 +62,11 @@ export default function Pickups() {
       {/* Empty */}
       {!loading && !error && pickups.length === 0 && (
         <div className="state-box">
-          <span className="state-icon">🚚</span>
           <span>No pickups yet.</span>
           <p style={{ fontSize: '0.88rem', color: '#aaa', margin: 0 }}>
             Schedule your first pickup from the dashboard.
           </p>
-          <button className="btn-primary" style={{ background: '#1a472a', color: 'white', border: 'none', borderRadius: 8, padding: '0.6rem 1.25rem', cursor: 'pointer', fontSize: '0.9rem' }} onClick={() => navigate('/')}>
+          <button type="button" className="btn-primary" style={{ background: '#1a472a', color: 'white', border: 'none', borderRadius: 8, padding: '0.6rem 1.25rem', cursor: 'pointer', fontSize: '0.9rem' }} onClick={() => navigate('/')}>
             Schedule Now
           </button>
         </div>
@@ -84,11 +83,11 @@ export default function Pickups() {
                   {STATUS_LABEL[p.status] || p.status}
                 </span>
               </div>
-              <p>📅 {new Date(p.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              <p>Scheduled: {new Date(p.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               {p.total_payout > 0 && (
-                <p>💵 Payout: <strong>₹{parseFloat(p.total_payout).toFixed(2)}</strong></p>
+                <p>Payout: <strong>₹{parseFloat(p.total_payout).toFixed(2)}</strong></p>
               )}
-              {p.notes && <p>📝 {p.notes}</p>}
+              {p.notes && <p>Notes: {p.notes}</p>}
               {p.items?.length > 0 && (
                 <div className="pickup-items">
                   {p.items.map((item) => {

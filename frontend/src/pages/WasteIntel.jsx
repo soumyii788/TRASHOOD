@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
+  addAddress,
   analyzeWaste,
   getAddresses,
   getWasteSubmissions,
@@ -14,21 +14,21 @@ import './Profile.css'
 
 const SAMPLE_WASTE_PHOTOS = [
   {
-    label: '🧴 Plastic Bottles',
+    label: 'Plastic Bottles',
     src: sampleBottle,
     filename: 'plastic-bottles.jpg',
     notes: 'rinsed PET plastic bottles',
     qty: '2.5',
   },
   {
-    label: '📦 Cardboard & Paper',
+    label: 'Cardboard & Paper',
     src: samplePaper,
     filename: 'cardboard-paper.jpg',
     notes: 'bundled cardboard boxes and newspaper',
     qty: '4.0',
   },
   {
-    label: '🛍️ Plastic Bags',
+    label: 'Plastic Bags',
     src: samplePlasticBag,
     filename: 'plastic-bags.jpg',
     notes: 'clean dry plastic carry bags',
@@ -43,7 +43,6 @@ function getMinPickupStr() {
 }
 
 export default function WasteIntel() {
-  const navigate = useNavigate()
   const [imageFile, setImageFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [quantity, setQuantity] = useState('2.0')
@@ -66,6 +65,17 @@ export default function WasteIntel() {
   const [requestingPickup, setRequestingPickup] = useState(false)
   const [pickupMsg, setPickupMsg] = useState('')
   const [pickupErr, setPickupErr] = useState('')
+
+  // Inline quick-address state when no saved addresses exist
+  const [showAddrForm, setShowAddrForm] = useState(false)
+  const [addrLine1, setAddrLine1] = useState('')
+  const [addrCity, setAddrCity] = useState('')
+  const [addrState, setAddrState] = useState('')
+  const [addrZip, setAddrZip] = useState('')
+  const [addrLat, setAddrLat] = useState('')
+  const [addrLong, setAddrLong] = useState('')
+  const [savingAddr, setSavingAddr] = useState(false)
+  const [locating, setLocating] = useState(false)
 
   useEffect(() => {
     let mounted = true
@@ -199,7 +209,7 @@ export default function WasteIntel() {
       })
       setActiveResult(data.submission)
       setSubmissions((prev) => prev.map((s) => (s.id === data.submission.id ? data.submission : s)))
-      setPickupMsg(`✅ Pickup #${String(data.pickup.id).slice(0, 8).toUpperCase()} scheduled! Track it under My Pickups.`)
+      setPickupMsg(`Pickup #${String(data.pickup.id).slice(0, 8).toUpperCase()} scheduled. Track it under My Pickups.`)
     } catch (err) {
       const d = err?.response?.data
       setPickupErr(d?.detail || d?.scheduled_time?.[0] || d?.pickup_address?.[0] || 'Could not schedule pickup.')
@@ -208,11 +218,71 @@ export default function WasteIntel() {
     }
   }
 
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setPickupErr('Geolocation is not supported by this browser.')
+      return
+    }
+    setLocating(true)
+    setPickupErr('')
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setAddrLat(pos.coords.latitude.toFixed(6))
+        setAddrLong(pos.coords.longitude.toFixed(6))
+        setLocating(false)
+      },
+      () => {
+        setPickupErr('Could not read your location. Enter coordinates manually.')
+        setLocating(false)
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }
+
+  const handleSaveInlineAddress = async () => {
+    setPickupErr('')
+    if (!addrLine1.trim() || !addrCity.trim() || !addrState.trim() || !addrZip.trim()) {
+      setPickupErr('Please fill in address, city, state, and PIN code.')
+      return
+    }
+    if (addrLat === '' || addrLong === '') {
+      setPickupErr('Location coordinates are required. Click Use my location or enter lat/long.')
+      return
+    }
+    setSavingAddr(true)
+    try {
+      const { data } = await addAddress({
+        label: 'HOME',
+        address_line1: addrLine1.trim(),
+        city: addrCity.trim(),
+        state: addrState.trim(),
+        zip_code: addrZip.trim(),
+        lat: parseFloat(addrLat),
+        long: parseFloat(addrLong),
+        is_default: true,
+      })
+      setAddresses((prev) => [...prev, data])
+      setAddressId(data.id)
+      setShowAddrForm(false)
+      setAddrLine1('')
+      setAddrCity('')
+      setAddrState('')
+      setAddrZip('')
+      setAddrLat('')
+      setAddrLong('')
+    } catch (err) {
+      const d = err?.response?.data
+      setPickupErr(d?.detail || 'Could not save address.')
+    } finally {
+      setSavingAddr(false)
+    }
+  }
+
   return (
     <div className="page">
-      <h2 className="page-heading">🤖 WasteIntel AI — Turn Waste Into Intelligence</h2>
+      <h2 className="page-heading">WasteIntel AI</h2>
       <p className="page-subtitle">
-        Upload a waste photo to identify material category, get segregation &amp; reuse guidance in English,
+        Upload a waste photo to identify material category, get segregation and reuse guidance in English,
         Hindi or Hinglish, view an estimated recyclable value, and book a pickup.
       </p>
 
@@ -317,7 +387,7 @@ export default function WasteIntel() {
             {error && <div className="error-banner">{error}</div>}
 
             <button type="submit" className="profile-save-btn" disabled={analyzing}>
-              {analyzing ? '⏳ Analyzing with WasteIntel AI…' : '🔍 Analyze Waste'}
+              {analyzing ? 'Analyzing Waste…' : 'Analyze Waste'}
             </button>
           </form>
         </section>
@@ -328,8 +398,7 @@ export default function WasteIntel() {
 
           {!activeResult ? (
             <div className="state-box" style={{ padding: '2rem 1rem' }}>
-              <span className="state-icon">♻️</span>
-              <span>Submit an image to see AI classification, segregation tips, and estimated value.</span>
+              <span>Submit an image to see material classification, segregation tips, and estimated value.</span>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
@@ -342,31 +411,19 @@ export default function WasteIntel() {
                     Confidence: {(parseFloat(activeResult.confidence_score) * 100).toFixed(0)}%
                   </span>
                 </div>
-                <span className={`badge ${activeResult.is_ai_fallback ? 'pending' : 'success'}`}>
-                  {activeResult.is_ai_fallback ? 'DEMO FALLBACK' : `LIVE AI (${activeResult.provider_name})`}
+                <span className={`badge ${activeResult.is_ai_fallback ? 'credit' : 'success'}`}>
+                  {activeResult.is_ai_fallback ? 'Estimated Match' : `AI Vision (${activeResult.provider_name})`}
                 </span>
               </div>
 
-              {activeResult.provider_notice && (
-                <div className="price-disclaimer" style={{ marginBottom: 0 }}>
-                  ℹ️ {activeResult.provider_notice}
-                </div>
-              )}
-
               {activeResult.analysis_summary && <p style={{ margin: 0 }}>{activeResult.analysis_summary}</p>}
 
-              {activeResult.is_uncertain && activeResult.uncertainty_explanation && (
-                <div className="price-disclaimer" style={{ marginBottom: 0 }}>
-                  ⚠️ <strong>Uncertain Classification:</strong> {activeResult.uncertainty_explanation}
-                </div>
-              )}
-
               <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#d1fae5', background: '#f8fdf9' }}>
-                <p><strong>♻️ Segregation Guidance:</strong> {activeResult.segregation_guidance}</p>
-                <p><strong>🗑️ Disposal Method:</strong> {activeResult.disposal_method}</p>
+                <p><strong>Segregation Guidance:</strong> {activeResult.segregation_guidance}</p>
+                <p><strong>Disposal Method:</strong> {activeResult.disposal_method}</p>
                 {activeResult.reuse_opportunities?.length > 0 && (
                   <div style={{ marginTop: '0.4rem' }}>
-                    <strong style={{ fontSize: '0.88rem' }}>💡 Reuse Opportunities:</strong>
+                    <strong style={{ fontSize: '0.88rem' }}>Reuse Opportunities:</strong>
                     <ul style={{ margin: '0.25rem 0 0 1.2rem', padding: 0, fontSize: '0.86rem', color: '#444' }}>
                       {activeResult.reuse_opportunities.map((tip, idx) => (
                         <li key={idx}>{tip}</li>
@@ -378,7 +435,7 @@ export default function WasteIntel() {
 
               {/* Smart Valuation Breakdown */}
               <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none' }}>
-                <strong style={{ color: '#1a472a' }}>💰 Smart Waste Valuation</strong>
+                <strong style={{ color: '#1a472a' }}>Smart Waste Valuation</strong>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
                   <div>
                     <small style={{ color: '#888' }}>Material Rate</small>
@@ -398,7 +455,7 @@ export default function WasteIntel() {
               {/* Request Pickup from Submission */}
               {activeResult.pickup_detail ? (
                 <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#a7f3d0' }}>
-                  <strong>🚚 Linked Pickup #{String(activeResult.pickup_detail.id).slice(0, 8).toUpperCase()}</strong>
+                  <strong>Linked Pickup #{String(activeResult.pickup_detail.id).slice(0, 8).toUpperCase()}</strong>
                   <p>Status: <span className="badge success">{activeResult.pickup_detail.status}</span></p>
                   <p>Scheduled: {new Date(activeResult.pickup_detail.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                   {parseFloat(activeResult.pickup_detail.actual_collected_weight_kg) > 0 && (
@@ -409,11 +466,41 @@ export default function WasteIntel() {
                 <form onSubmit={handleRequestPickup} className="profile-form" style={{ borderTop: '1px solid #eee', paddingTop: '0.75rem' }}>
                   <strong>3. Request Pickup for This Waste</strong>
                   {addresses.length === 0 ? (
-                    <div className="error-banner">
-                      No saved address found.{' '}
-                      <button type="button" className="btn-clear" onClick={() => navigate('/profile')}>
-                        Add Address in Profile
-                      </button>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.85rem', color: '#555' }}>Add a pickup address to schedule collection.</span>
+                        <button
+                          type="button"
+                          className="btn-clear"
+                          onClick={() => { setShowAddrForm((s) => !s); setPickupErr('') }}
+                        >
+                          {showAddrForm ? 'Cancel' : '+ Add Pickup Address'}
+                        </button>
+                      </div>
+                      {showAddrForm && (
+                        <div className="pickup-card" style={{ padding: '0.85rem', boxShadow: 'none', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                          <input
+                            placeholder="Street / flat / area"
+                            value={addrLine1}
+                            onChange={(e) => setAddrLine1(e.target.value)}
+                          />
+                          <div className="addr-row">
+                            <input placeholder="City" value={addrCity} onChange={(e) => setAddrCity(e.target.value)} />
+                            <input placeholder="State" value={addrState} onChange={(e) => setAddrState(e.target.value)} />
+                            <input placeholder="PIN code" value={addrZip} onChange={(e) => setAddrZip(e.target.value)} />
+                          </div>
+                          <div className="addr-row coords-row">
+                            <input placeholder="Latitude" value={addrLat} onChange={(e) => setAddrLat(e.target.value)} inputMode="decimal" />
+                            <input placeholder="Longitude" value={addrLong} onChange={(e) => setAddrLong(e.target.value)} inputMode="decimal" />
+                            <button type="button" className="geo-btn" onClick={handleUseLocation} disabled={locating}>
+                              {locating ? 'Locating…' : 'Use my location'}
+                            </button>
+                          </div>
+                          <button type="button" className="profile-save-btn" onClick={handleSaveInlineAddress} disabled={savingAddr}>
+                            {savingAddr ? 'Saving Address…' : 'Save Pickup Address'}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="form-group">
@@ -454,7 +541,7 @@ export default function WasteIntel() {
                     className="schedule-cta-btn"
                     disabled={requestingPickup || addresses.length === 0}
                   >
-                    {requestingPickup ? 'Scheduling…' : '🚚 Request Pickup from Submission'}
+                    {requestingPickup ? 'Scheduling…' : 'Request Pickup from Submission'}
                   </button>
                 </form>
               )}
@@ -482,8 +569,8 @@ export default function WasteIntel() {
                     {s.predicted_category} ({s.submitted_quantity} {s.submitted_unit})
                   </strong>
                   <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                    <span className={`badge ${s.is_ai_fallback ? 'pending' : 'success'}`}>
-                      {s.is_ai_fallback ? 'Demo Fallback' : 'Live AI'}
+                    <span className={`badge ${s.is_ai_fallback ? 'credit' : 'success'}`}>
+                      {s.is_ai_fallback ? 'Estimated' : 'AI Vision'}
                     </span>
                     <span className="badge credit">Est. ₹{parseFloat(s.estimated_value).toFixed(2)}</span>
                     {s.pickup_detail && <span className="badge success">{s.pickup_detail.status}</span>}

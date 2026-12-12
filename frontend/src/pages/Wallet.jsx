@@ -1,27 +1,59 @@
 import { useEffect, useState } from 'react'
-import { getBalance, getTransactions } from '../api/services'
+import { getBalance, getTransactions, requestWithdraw } from '../api/services'
 import './Page.css'
 
 export default function Wallet() {
   const [balance, setBalance] = useState(null)
+  const [pending, setPending] = useState(0)
   const [transactions, setTransactions] = useState([])
+  const [withdrawAmount, setWithdrawAmount] = useState('')
+  const [withdrawing, setWithdrawing] = useState(false)
+  const [withdrawMsg, setWithdrawMsg] = useState('')
+  const [withdrawErr, setWithdrawErr] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const loadWallet = () =>
     Promise.all([getBalance(), getTransactions()])
       .then(([balRes, txRes]) => {
         setBalance(balRes.data.balance)
+        setPending(balRes.data.pending || 0)
         setTransactions(txRes.data.results || txRes.data)
       })
       .catch(() => setError('Failed to load wallet data. Please try again.'))
       .finally(() => setLoading(false))
+
+  useEffect(() => {
+    loadWallet()
   }, [])
+
+  const handleWithdraw = async (e) => {
+    e.preventDefault()
+    setWithdrawErr('')
+    setWithdrawMsg('')
+    const amt = parseFloat(withdrawAmount)
+    if (!amt || amt <= 0) {
+      setWithdrawErr('Enter a valid withdrawal amount.')
+      return
+    }
+    setWithdrawing(true)
+    try {
+      await requestWithdraw(amt.toFixed(2))
+      setWithdrawAmount('')
+      setWithdrawMsg('Withdrawal request submitted.')
+      await loadWallet()
+    } catch (err) {
+      const d = err?.response?.data
+      setWithdrawErr(d?.amount?.[0] || d?.detail || 'Withdrawal request failed.')
+    } finally {
+      setWithdrawing(false)
+    }
+  }
 
   return (
     <div className="page">
-      <h2 className="page-heading">💰 Wallet</h2>
-      <p className="page-subtitle">Your earnings from scrap pickups.</p>
+      <h2 className="page-heading">Wallet</h2>
+      <p className="page-subtitle">Your earnings and payout ledger from scrap pickups.</p>
 
       {/* Loading */}
       {loading && (
@@ -37,22 +69,42 @@ export default function Wallet() {
       {!loading && !error && (
         <>
           <div className="balance-card">
-            <span>Total Balance</span>
+            <span>Available Balance</span>
             <h1>₹{parseFloat(balance || 0).toFixed(2)}</h1>
-            <p style={{ opacity: 0.7, fontSize: '0.8rem', marginTop: '0.5rem' }}>
-              Credits from completed scrap pickups
+            <p style={{ opacity: 0.85, fontSize: '0.82rem', marginTop: '0.5rem' }}>
+              Pending withdrawals: ₹{parseFloat(pending || 0).toFixed(2)}
             </p>
           </div>
 
-          <h3 style={{ marginTop: '2rem', marginBottom: '1rem', color: '#111', fontSize: '1.1rem' }}>
+          <form onSubmit={handleWithdraw} className="pickup-card" style={{ marginTop: '1.25rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+            <label htmlFor="withdraw-amount" style={{ fontWeight: 600, fontSize: '0.9rem', color: '#1a472a' }}>
+              Request Payout (INR)
+            </label>
+            <input
+              id="withdraw-amount"
+              type="number"
+              step="0.01"
+              min="1"
+              placeholder="Amount"
+              value={withdrawAmount}
+              onChange={(e) => setWithdrawAmount(e.target.value)}
+              style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: 8, width: 140 }}
+            />
+            <button type="submit" className="schedule-cta-btn" disabled={withdrawing}>
+              {withdrawing ? 'Submitting…' : 'Withdraw'}
+            </button>
+            {withdrawErr && <span style={{ color: '#b91c1c', fontSize: '0.85rem' }}>{withdrawErr}</span>}
+            {withdrawMsg && <span style={{ color: '#1a472a', fontSize: '0.85rem', fontWeight: 600 }}>{withdrawMsg}</span>}
+          </form>
+
+          <h3 style={{ marginTop: '2rem', marginBottom: '1rem', fontSize: '1.1rem' }}>
             Transaction History
           </h3>
 
           {transactions.length === 0 ? (
             <div className="state-box" style={{ padding: '3rem 1rem' }}>
-              <span className="state-icon">📄</span>
               <span>No transactions yet.</span>
-              <p style={{ fontSize: '0.85rem', color: '#aaa', margin: 0 }}>
+              <p style={{ fontSize: '0.85rem', color: '#888', margin: 0 }}>
                 Complete a scrap pickup to earn wallet credits.
               </p>
             </div>

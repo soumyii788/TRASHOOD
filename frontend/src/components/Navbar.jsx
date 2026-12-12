@@ -3,25 +3,33 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import logoIcon from '../assets/trashhood-icon.png'
 import './Navbar.css'
 
-const NAV_ITEMS = [
+const CUSTOMER_NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/waste-intel', label: 'WasteIntel AI' },
   { to: '/catalog', label: 'Catalog' },
   { to: '/pickups', label: 'My Pickups' },
-  { to: '/collector', label: 'Collector' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/wallet', label: 'Wallet' },
   { to: '/prices', label: 'Price List' },
   { to: '/profile', label: 'Profile' },
 ]
 
-export default function Navbar() {
+const COLLECTOR_NAV_ITEMS = [
+  { to: '/collector', label: 'Collector Portal', end: true },
+  { to: '/wallet', label: 'Wallet' },
+  { to: '/prices', label: 'Price List' },
+]
+
+export default function Navbar({ role = 'CUSTOMER' }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   const supportsPopover =
     typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover')
   const isGuest = localStorage.getItem('guest_mode') === 'true'
+  const isCollector = role === 'COLLECTOR'
+  const navItems = isCollector ? COLLECTOR_NAV_ITEMS : CUSTOMER_NAV_ITEMS
+  const homePath = isCollector ? '/collector' : '/'
 
   const closeMenu = () => {
     if (supportsPopover && menuRef.current?.matches(':popover-open')) {
@@ -43,6 +51,7 @@ export default function Navbar() {
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
     localStorage.removeItem('guest_mode')
+    localStorage.removeItem('user_role')
     navigate('/login')
   }
 
@@ -66,13 +75,14 @@ export default function Navbar() {
   return (
     <header className="navbar-header">
       <div className="navbar">
-        <Link to="/" className="navbar-brand" onClick={closeMenu}>
+        <Link to={homePath} className="navbar-brand" onClick={closeMenu}>
           <img src={logoIcon} alt="" className="navbar-logo" />
           <span>trash<span className="brand-hood">hood</span></span>
         </Link>
 
         <div className="navbar-actions">
-          {isGuest && <span className="guest-pill">Guest</span>}
+          {isCollector && <span className="guest-pill">Collector</span>}
+          {!isCollector && isGuest && <span className="guest-pill">Guest</span>}
           <button type="button" className="logout-btn" onClick={logout}>
             {isGuest ? 'Sign In' : 'Logout'}
           </button>
@@ -98,7 +108,7 @@ export default function Navbar() {
               {...(supportsPopover ? { popover: 'auto' } : { hidden: !menuOpen })}
             >
               <ul className="nav-drawer-list">
-                {NAV_ITEMS.map((item) => (
+                {navItems.map((item) => (
                   <li key={item.to}>
                     <NavLink to={item.to} end={item.end} onClick={closeMenu}>
                       {item.label}

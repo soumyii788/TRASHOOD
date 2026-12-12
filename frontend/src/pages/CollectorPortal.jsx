@@ -7,6 +7,7 @@ import {
   getMe,
   getNearbyJobs,
   setCollectorAvailability,
+  updateCollectorProfile,
   updateJobStatus,
   weighJob,
 } from '../api/services'
@@ -112,12 +113,24 @@ export default function CollectorPortal() {
     }
   }
 
+  const handleVehicleChange = async (vehicleType) => {
+    setError('')
+    setMsg('')
+    try {
+      const { data } = await updateCollectorProfile({ vehicle_type: vehicleType })
+      setCollectorProfile(data)
+      setMsg(`Vehicle type updated to ${data.vehicle_type}.`)
+    } catch {
+      setError('Could not update vehicle type.')
+    }
+  }
+
   const handleAccept = async (id) => {
     setError('')
     setMsg('')
     try {
       await acceptJob(id)
-      setMsg('✅ Pickup accepted and moved to your active jobs.')
+      setMsg('Pickup accepted and moved to your active jobs.')
       await loadCollectorData()
     } catch (err) {
       setError(err?.response?.data?.detail || 'Job is no longer available.')
@@ -130,7 +143,7 @@ export default function CollectorPortal() {
     setMsg('')
     try {
       await updateJobStatus(id, { status: nextStatus })
-      setMsg(`✅ Pickup updated to ${nextStatus}.`)
+      setMsg(`Pickup updated to ${nextStatus}.`)
       await loadCollectorData()
     } catch (err) {
       setError(err?.response?.data?.status || err?.response?.data?.detail || 'Invalid status transition.')
@@ -161,7 +174,7 @@ export default function CollectorPortal() {
         await weighJob(job.id, items)
       }
       const { data } = await completeJob(job.id)
-      setMsg(`✅ Collection confirmed! Payout ₹${parseFloat(data.total_payout).toFixed(2)} settled.`)
+      setMsg(`Collection confirmed. Payout ₹${parseFloat(data.total_payout).toFixed(2)} settled.`)
       await loadCollectorData()
     } catch (err) {
       const d = err?.response?.data
@@ -183,11 +196,9 @@ export default function CollectorPortal() {
   if (role !== 'COLLECTOR') {
     return (
       <div className="page">
-        <h2 className="page-heading">🚚 Collector Portal</h2>
+        <h2 className="page-heading">Collector Portal</h2>
         <div className="price-disclaimer">
-          Your current account role is <strong>{role || 'CUSTOMER'}</strong>. Sign in with a{' '}
-          <strong>Collector</strong> account on the Login page to accept pickup requests, enter actual
-          collected weights, and confirm collections.
+          This area is restricted to registered <strong>Collector</strong> accounts.
         </div>
       </div>
     )
@@ -197,15 +208,27 @@ export default function CollectorPortal() {
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
         <div>
-          <h2 className="page-heading">🚚 Collector Pickup Portal</h2>
+          <h2 className="page-heading">Collector Pickup Portal</h2>
           <p className="page-subtitle" style={{ margin: 0 }}>
-            View available pickup requests, accept jobs atomically, record actual collected weight, and confirm collection.
+            View available pickup requests, accept jobs, record collected weights, and confirm collections.
           </p>
         </div>
         {collectorProfile && (
-          <button className="schedule-cta-btn" onClick={handleToggleAvailability}>
-            {collectorProfile.is_available ? '🟢 Available for Pickups' : '🔴 Offline (Click to Go Online)'}
-          </button>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <select
+              aria-label="Vehicle type"
+              value={collectorProfile.vehicle_type}
+              onChange={(e) => handleVehicleChange(e.target.value)}
+              style={{ padding: '0.5rem 0.75rem', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff' }}
+            >
+              <option value="BIKE">Bike</option>
+              <option value="TEMPO">Tempo</option>
+              <option value="TRUCK">Truck</option>
+            </select>
+            <button type="button" className="schedule-cta-btn" onClick={handleToggleAvailability}>
+              {collectorProfile.is_available ? 'Online — Accepting Pickups' : 'Offline — Click to Go Online'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -227,11 +250,11 @@ export default function CollectorPortal() {
                   <span className="badge credit">Est. ₹{parseFloat(job.estimated_payout || 0).toFixed(2)}</span>
                 </div>
               </div>
-              <p>📅 {new Date(job.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              <p>Scheduled: {new Date(job.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               {job.pickup_address_detail && (
-                <p>📍 {job.pickup_address_detail.address_line1}, {job.pickup_address_detail.city}</p>
+                <p>Address: {job.pickup_address_detail.address_line1}, {job.pickup_address_detail.city}</p>
               )}
-              {job.notes && <p>📝 {job.notes}</p>}
+              {job.notes && <p>Notes: {job.notes}</p>}
               {job.items?.length > 0 && (
                 <div className="pickup-items">
                   {job.items.map((item) => (
@@ -242,7 +265,7 @@ export default function CollectorPortal() {
                 </div>
               )}
               <div style={{ marginTop: '0.75rem' }}>
-                <button className="schedule-cta-btn" onClick={() => handleAccept(job.id)}>
+                <button type="button" className="schedule-cta-btn" onClick={() => handleAccept(job.id)}>
                   Accept Pickup Request
                 </button>
               </div>
@@ -265,11 +288,11 @@ export default function CollectorPortal() {
                   {job.status}
                 </span>
               </div>
-              <p>📅 {new Date(job.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              <p>Scheduled: {new Date(job.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               {job.pickup_address_detail && (
-                <p>📍 {job.pickup_address_detail.address_line1}, {job.pickup_address_detail.city}</p>
+                <p>Address: {job.pickup_address_detail.address_line1}, {job.pickup_address_detail.city}</p>
               )}
-              {job.notes && <p>📝 {job.notes}</p>}
+              {job.notes && <p>Notes: {job.notes}</p>}
 
               {job.status === 'COMPLETED' ? (
                 <div className="pickup-items" style={{ marginTop: '0.5rem' }}>
@@ -313,11 +336,12 @@ export default function CollectorPortal() {
                         </div>
                       ))}
                       <button
+                        type="button"
                         className="schedule-cta-btn"
                         style={{ marginTop: '0.65rem' }}
                         onClick={() => handleWeighAndComplete(job)}
                       >
-                        ✅ Confirm Weight &amp; Complete Collection
+                        Confirm Weight &amp; Complete Collection
                       </button>
                     </div>
                   )}

@@ -2,18 +2,20 @@ import { useEffect, useState, useMemo } from 'react'
 import { getCategories, getPublicCategories } from '../api/services'
 import './Page.css'
 
-function catEmoji(name) {
+function catCode(name) {
   const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return '🔩'
-  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
-  if (n.includes('plastic')) return '🧴'
-  if (n.includes('copper')) return '🟤'
-  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
-  if (n.includes('e-waste') || n.includes('electron')) return '💻'
-  if (n.includes('glass')) return '🫙'
-  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
-  if (n.includes('wood')) return '🪵'
-  return '♻️'
+  if (n.includes('iron') || n.includes('steel')) return 'FE'
+  if (n.includes('copper')) return 'CU'
+  if (n.includes('aluminium') || n.includes('aluminum')) return 'AL'
+  if (n.includes('metal')) return 'MT'
+  if (n.includes('paper') || n.includes('newspaper')) return 'PP'
+  if (n.includes('card')) return 'CB'
+  if (n.includes('plastic')) return 'PL'
+  if (n.includes('e-waste') || n.includes('electron')) return 'EW'
+  if (n.includes('glass')) return 'GL'
+  if (n.includes('rubber') || n.includes('tyre')) return 'RB'
+  if (n.includes('wood')) return 'WD'
+  return 'RC'
 }
 
 export default function Catalog() {
@@ -47,7 +49,7 @@ export default function Catalog() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">📦 Scrap Catalog</h2>
+      <h2 className="page-heading">Scrap Catalog</h2>
       <p className="page-subtitle">
         Browse all accepted scrap categories.
       </p>
@@ -56,7 +58,7 @@ export default function Catalog() {
       <div className="toolbar">
         <input
           type="search"
-          placeholder="🔍  Search by item or category (e.g. iron, newspaper, laptop)"
+          placeholder="Search by item or category (e.g. iron, newspaper, laptop)"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -76,9 +78,8 @@ export default function Catalog() {
       {/* Empty search */}
       {!loading && !error && filtered.length === 0 && (
         <div className="state-box">
-          <span className="state-icon">🔍</span>
           <span>No categories match "<strong>{search}</strong>"</span>
-          <button className="btn-clear" onClick={() => setSearch('')}>Clear search</button>
+          <button type="button" className="btn-clear" onClick={() => setSearch('')}>Clear search</button>
         </div>
       )}
 
@@ -100,7 +101,7 @@ export default function Catalog() {
                 <div className="cat-icon">
                   {cat.icon
                     ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-                    : catEmoji(cat.name)}
+                    : <span className="cat-code-badge">{catCode(cat.name)}</span>}
                 </div>
                 <h3>{cat.name}</h3>
                 <p className="price">
@@ -114,7 +115,7 @@ export default function Catalog() {
 
                 {isExpanded && cat.accepted_items_list?.length > 0 && (
                   <div className="accepted-section">
-                    <p className="accepted-label">✅ Accepted items:</p>
+                    <p className="accepted-label">Accepted items:</p>
                     <div className="accepted-chips">
                       {cat.accepted_items_list.map((item) => (
                         <span className="chip" key={item}>{item}</span>
@@ -123,7 +124,7 @@ export default function Catalog() {
                   </div>
                 )}
 
-                <p className="expand-hint">{isExpanded ? '▲ Less' : '▼ View accepted items'}</p>
+                <p className="expand-hint">{isExpanded ? 'Hide accepted items' : 'View accepted items'}</p>
               </div>
             )
           })}
@@ -131,8 +132,7 @@ export default function Catalog() {
       )}
 
       <p className="catalog-footer-note">
-        💡 Don't see your item? Contact us — we may still accept it.
-        &nbsp;📞 +91 98765 43210
+        Do not see your item? Contact us at <a href="tel:+916306503294">+91 63065 03294</a>.
       </p>
     </div>
   )

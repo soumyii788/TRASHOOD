@@ -4,9 +4,9 @@ import './Page.css'
 import './Profile.css'
 
 const LABEL_OPTIONS = [
-  { value: 'HOME', icon: '🏠', hint: 'House / flat' },
-  { value: 'OFFICE', icon: '🏢', hint: 'Workplace' },
-  { value: 'OTHER', icon: '📍', hint: 'Anywhere else' },
+  { value: 'HOME', hint: 'House / flat' },
+  { value: 'OFFICE', hint: 'Workplace' },
+  { value: 'OTHER', hint: 'Anywhere else' },
 ]
 
 const EMPTY_FORM = {
@@ -74,10 +74,10 @@ export default function Profile() {
         customer_type: customerType,
         business_name: customerType === 'BUSINESS' ? businessName : '',
       })
-      setProfileMsg('✅ Profile updated.')
+      setProfileMsg('Profile updated.')
     } catch (err) {
       const d = err?.response?.data
-      setProfileMsg('❌ ' + (d?.detail || d?.first_name?.[0] || 'Could not save changes.'))
+      setProfileMsg(d?.detail || d?.first_name?.[0] || 'Could not save changes.')
     } finally {
       setSavingProfile(false)
     }
@@ -121,7 +121,7 @@ export default function Profile() {
       setAddresses((list) => [...list, data])
       setForm(EMPTY_FORM)
       setShowForm(false)
-      setAddrMsg('✅ Address added. You can now pick it up when scheduling a pickup.')
+      setAddrMsg('Address added. You can now select it when scheduling a pickup.')
     } catch (err) {
       const d = err?.response?.data
       const firstKey = d && typeof d === 'object' ? Object.keys(d)[0] : null
@@ -147,7 +147,7 @@ export default function Profile() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">👤 Profile & Addresses</h2>
+      <h2 className="page-heading">Profile &amp; Addresses</h2>
       <p className="page-subtitle">
         Manage your details and saved pickup locations. Address geolocation helps our
         collector reach you faster.
@@ -178,8 +178,8 @@ export default function Profile() {
                 value={customerType}
                 onChange={(e) => setCustomerType(e.target.value)}
               >
-                <option value="HOUSEHOLD">🏠 Household</option>
-                <option value="BUSINESS">🏢 Local Business</option>
+                <option value="HOUSEHOLD">Household</option>
+                <option value="BUSINESS">Local Business</option>
               </select>
             </div>
             {customerType === 'BUSINESS' && (
@@ -225,10 +225,11 @@ export default function Profile() {
         <section className="profile-card">
           <div className="address-head">
             <div>
-              <h3>📍 Saved addresses</h3>
+              <h3>Saved addresses</h3>
               <p>{addresses.length} on file</p>
             </div>
             <button
+              type="button"
               className="add-addr-btn"
               onClick={() => { setShowForm((s) => !s); setAddrMsg(''); setAddrError('') }}
             >
@@ -240,26 +241,22 @@ export default function Profile() {
 
           {addresses.length === 0 && !showForm && (
             <div className="addr-empty">
-              <span className="state-icon">🏠</span>
               <p>No saved addresses yet. Add one so you can schedule pickups.</p>
             </div>
           )}
 
           <div className="address-list">
-            {addresses.map((a) => {
-              const meta = LABEL_OPTIONS.find((l) => l.value === a.label) || LABEL_OPTIONS[2]
-              return (
-                <article className="address-item" key={a.id}>
-                  <div className="address-label">
-                    <span>{meta.icon} {a.label}</span>
-                    {a.is_default && <span className="default-star">⭐ Default</span>}
-                  </div>
-                  <p className="address-line">{a.address_line1}</p>
-                  <p className="address-region">{a.city}, {a.state} — {a.zip_code}</p>
-                  <p className="address-coords">🌐 {a.lat}, {a.long}</p>
-                </article>
-              )
-            })}
+            {addresses.map((a) => (
+              <article className="address-item" key={a.id}>
+                <div className="address-label">
+                  <span>{a.label}</span>
+                  {a.is_default && <span className="default-star">Default</span>}
+                </div>
+                <p className="address-line">{a.address_line1}</p>
+                <p className="address-region">{a.city}, {a.state} — {a.zip_code}</p>
+                <p className="address-coords">{a.lat}, {a.long}</p>
+              </article>
+            ))}
           </div>
 
           {showForm && (
@@ -274,7 +271,7 @@ export default function Profile() {
                       className={`label-chip${form.label === l.value ? ' active' : ''}`}
                       onClick={() => setField('label', l.value)}
                     >
-                      <span>{l.icon}</span> {l.value}
+                      {l.value}
                       <small>{l.hint}</small>
                     </button>
                   ))}
@@ -328,7 +325,7 @@ export default function Profile() {
                     inputMode="decimal"
                   />
                   <button type="button" className="geo-btn" onClick={useMyLocation} disabled={locating}>
-                    {locating ? '⏳ Locating…' : '🎯 Use my location'}
+                    {locating ? 'Locating…' : 'Use my location'}
                   </button>
                 </div>
               </div>
@@ -345,7 +342,7 @@ export default function Profile() {
               {addrError && <div className="error-banner">{addrError}</div>}
 
               <button type="submit" className="profile-save-btn" disabled={savingAddr}>
-                {savingAddr ? 'Saving…' : '✅ Save address'}
+                {savingAddr ? 'Saving…' : 'Save address'}
               </button>
             </form>
           )}

@@ -64,10 +64,10 @@ export default function Analytics() {
     setRateMsg('')
     try {
       await updateMaterialRate(rateId, { rate_per_unit: rateEdits[rateId] })
-      setRateMsg('✅ Material rate updated and synced with catalog.')
+      setRateMsg('Material rate updated and synced with catalog.')
       await loadAll()
     } catch (err) {
-      setRateMsg('❌ ' + (err?.response?.data?.detail || 'Failed to update rate (Admin role required).'))
+      setRateMsg(err?.response?.data?.detail || 'Failed to update rate (Admin role required).')
     }
   }
 
@@ -86,7 +86,7 @@ export default function Analytics() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">📊 WasteIntel Analytics</h2>
+      <h2 className="page-heading">WasteIntel Analytics</h2>
       <p className="page-subtitle">
         Live database-backed waste intelligence, collection performance, and configurable material rates.
       </p>
@@ -96,37 +96,33 @@ export default function Analytics() {
       {analytics && (
         <>
           <div className="price-disclaimer">
-            🗄️ <strong>Data Source:</strong> {analytics.data_scope} — Computed strictly from live TRASHOOD
-            platform transactions. External Kaggle/municipal research datasets are kept separate (see{' '}
+            <strong>Data Scope:</strong> {analytics.data_scope} — Computed strictly from live TRASHOOD
+            platform transactions. External research datasets are kept separate (see{' '}
             <code>DATA_SOURCES.md</code>).
           </div>
 
           <div className="stats-grid">
             <div className="stat-card">
-              <span className="stat-icon">📸</span>
               <div>
                 <p className="stat-label">Waste Submissions</p>
                 <h3>{s.total_submissions ?? 0}</h3>
               </div>
             </div>
             <div className="stat-card">
-              <span className="stat-icon">⚖️</span>
               <div>
                 <p className="stat-label">Collected Weight</p>
                 <h3>{parseFloat(s.total_collected_weight_kg || 0).toFixed(2)} kg</h3>
               </div>
             </div>
             <div className="stat-card">
-              <span className="stat-icon">🚚</span>
               <div>
                 <p className="stat-label">Pending / Completed</p>
                 <h3>{s.pending_pickups ?? 0} / {s.completed_pickups ?? 0}</h3>
               </div>
             </div>
             <div className="stat-card">
-              <span className="stat-icon">💰</span>
               <div>
-                <p className="stat-label">Est. Recyclable Value</p>
+                <p className="stat-label">Recyclable Value</p>
                 <h3>₹{parseFloat(s.total_estimated_recyclable_value || 0).toFixed(2)}</h3>
               </div>
             </div>
@@ -166,7 +162,7 @@ export default function Analytics() {
           {/* Recyclable Distribution + Household vs Business */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginTop: '1.75rem' }}>
             <div className="pickup-card">
-              <h3 style={{ marginTop: 0, color: '#1a472a' }}>♻️ Recyclable Distribution</h3>
+              <h3 style={{ marginTop: 0, color: '#1a472a' }}>Recyclable Distribution</h3>
               <p>
                 <strong>Recyclable Materials:</strong>{' '}
                 {analytics.recyclable_distribution?.recyclable?.submission_count ?? 0} submissions (
@@ -180,7 +176,7 @@ export default function Analytics() {
             </div>
 
             <div className="pickup-card">
-              <h3 style={{ marginTop: 0, color: '#1a472a' }}>🏠 Household vs 🏢 Business</h3>
+              <h3 style={{ marginTop: 0, color: '#1a472a' }}>Household vs Business</h3>
               {(analytics.participation_breakdown || []).map((p) => (
                 <p key={p.customer_type}>
                   <strong>{p.label}:</strong> {p.customer_count} accounts · {p.submissions_count} submissions ·{' '}
