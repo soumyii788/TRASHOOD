@@ -19,7 +19,7 @@
 /* ─── Left hero panel ─────────────────────────────────────── */
 .login-hero {
   flex: 1;
-  background: linear-gradient(145deg, #1a472a 0%, #2d6a4f 60%, #40916c 100%);
+  background: linear-gradient(145deg, #042f2e 0%, #065f46 55%, #0d9488 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,7 +50,7 @@
 
 .login-hero h1 em {
   font-style: normal;
-  color: #b7e4c7;
+  color: var(--brand-on-dark-pale);
 }
 
 .login-hero p {
@@ -84,7 +84,7 @@
   overflow: hidden;
   border-radius: 14px;
   /* subtle inner shadow to hint scrollability */
-  box-shadow: inset -24px 0 20px -8px rgba(26, 71, 42, 0.45);
+  box-shadow: inset -24px 0 20px -8px rgba(4, 47, 46, 0.55);
   position: relative;
 }
 
@@ -177,7 +177,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f7f8f6;
+  background: var(--bg-subtle);
   padding: 2.5rem 2rem;
 }
 
@@ -185,24 +185,25 @@
 .login-card {
   width: 100%;
   max-width: 380px;
-  background: #fff;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 2.5rem 2.25rem;
-  box-shadow: 0 8px 48px rgba(29, 74, 42, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-lg);
 }
 
 /* ─── Form headings ───────────────────────────────────────── */
 .login-card h2 {
   font-size: 1.55rem;
   font-weight: 800;
-  color: #1a1f1a;
+  color: var(--text-h);
   margin: 0 0 0.3rem;
   letter-spacing: -0.4px;
 }
 
 .login-sub {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--text-secondary);
   margin: 0 0 1.5rem;
   line-height: 1.5;
 }
@@ -212,7 +213,7 @@
   display: block;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #444;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 0.45rem;
@@ -231,12 +232,12 @@
   width: 100%;
   min-height: 48px;
   padding: 0.75rem 1rem;
-  border: 2px solid #cbd5cb;
+  border: 2px solid var(--border-strong);
   border-radius: 10px;
   font: inherit;
   font-size: max(1rem, 1em);
-  color: #1a1f1a;
-  background: #fafafa;
+  color: var(--text-h);
+  background: var(--surface-input);
   transition: border-color 0.18s, box-shadow 0.18s;
   margin-bottom: 1rem;
 }
@@ -245,27 +246,27 @@
 .login-card .field-select:focus-visible,
 .login-card button:focus-visible,
 .login-card a:focus-visible {
-  outline: 3px solid #2d6a4f;
+  outline: 3px solid var(--brand-accent);
   outline-offset: 2px;
 }
 
 .login-card input:focus,
 .login-card .field-select:focus {
-  border-color: #2d6a4f;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
+  border-color: var(--border-accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-accent) 18%, transparent);
 }
 
 .login-card input[aria-invalid="true"] {
-  border-color: #d93025;
+  border-color: var(--status-error-text);
 }
 
 /* ─── Primary button ──────────────────────────────────────── */
 .btn-primary {
   width: 100%;
   min-height: 48px;
-  background: #2d6a4f;
-  color: #fff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   border: none;
   padding: 0.9rem 1rem;
   border-radius: 10px;
@@ -273,13 +274,13 @@
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
-  box-shadow: 0 4px 14px rgba(45, 106, 79, 0.35);
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--brand-teal) 30%, transparent);
   letter-spacing: 0.01em;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #245740;
-  box-shadow: 0 6px 18px rgba(45, 106, 79, 0.45);
+  background: var(--btn-primary-hover);
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--brand-teal) 40%, transparent);
   transform: translateY(-1px);
 }
 
@@ -288,7 +289,7 @@
 }
 
 .btn-primary:disabled {
-  background: #9dbfb0;
+  background: var(--btn-primary-disabled);
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -297,7 +298,7 @@
 .link-btn {
   background: none;
   border: none;
-  color: #2d6a4f;
+  color: var(--brand-primary);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -307,13 +308,13 @@
 }
 
 .link-btn:hover {
-  color: #1a472a;
+  color: var(--brand-primary-hover);
 }
 
 /* ─── Error & dev hint messages ───────────────────────────── */
 .login-error {
   font-size: 0.85rem;
-  color: #d93025;
+  color: var(--status-error-text);
   margin: -0.5rem 0 0.75rem;
   display: flex;
   align-items: center;
@@ -322,9 +323,9 @@
 
 .login-hint {
   font-size: 0.85rem;
-  color: #1b4332;
-  background: #e9f5ee;
-  border: 1px solid #b7e4c7;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
   border-radius: 8px;
   padding: 0.5rem 0.75rem;
   margin: -0.35rem 0 0.85rem;
@@ -336,7 +337,7 @@
   align-items: center;
   gap: 0.75rem;
   margin: 1.5rem 0 1rem;
-  color: #bbb;
+  color: var(--text-muted);
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -347,7 +348,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: #e8eae8;
+  background: var(--border);
 }
 
 /* ─── Guest button & social note ──────────────────────────── */
@@ -362,16 +363,16 @@
   border-radius: 10px;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #1a472a;
-  background: #eef6f0;
-  border: 2px solid #95d5b2;
+  color: var(--brand-primary);
+  background: var(--surface-tint-soft);
+  border: 2px solid var(--border-tint);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
 
 .guest-btn:hover:not(:disabled) {
-  background: #dff0e5;
-  border-color: #52b788;
+  background: var(--surface-tint);
+  border-color: var(--border-accent);
   transform: translateY(-1px);
 }
 
@@ -382,7 +383,7 @@
 
 .social-note {
   font-size: 0.82rem;
-  color: #666;
+  color: var(--text-secondary);
   text-align: center;
   margin: 0.25rem 0 0.5rem;
   line-height: 1.45;
@@ -455,14 +456,14 @@
 /* ─── Terms line ──────────────────────────────────────────── */
 .login-terms {
   font-size: 0.78rem;
-  color: #aaa;
+  color: var(--text-muted);
   text-align: center;
   margin: 1rem 0 0;
   line-height: 1.5;
 }
 
 .login-terms a {
-  color: #2d6a4f;
+  color: var(--brand-primary);
   text-decoration: none;
   font-weight: 600;
 }

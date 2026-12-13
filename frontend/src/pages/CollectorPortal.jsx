@@ -219,7 +219,8 @@ export default function CollectorPortal() {
               aria-label="Vehicle type"
               value={collectorProfile.vehicle_type}
               onChange={(e) => handleVehicleChange(e.target.value)}
-              style={{ padding: '0.5rem 0.75rem', borderRadius: 8, border: '1px solid #d1d5db', background: '#fff' }}
+              className="themed-input"
+              style={{ padding: '0.5rem 0.75rem' }}
             >
               <option value="BIKE">Bike</option>
               <option value="TEMPO">Tempo</option>
@@ -233,12 +234,12 @@ export default function CollectorPortal() {
       </div>
 
       {error && <div className="error-banner">{error}</div>}
-      {msg && <div className="price-disclaimer" style={{ background: '#f0faf4', borderColor: '#a7f3d0', color: '#065f46' }}>{msg}</div>}
+      {msg && <div className="info-banner">{msg}</div>}
 
       {/* Available Pickups */}
-      <h3 style={{ color: '#1a472a', marginBottom: '0.75rem' }}>Available Pickup Requests ({nearbyJobs.length})</h3>
+      <h3 className="section-heading" style={{ marginBottom: '0.75rem' }}>Available Pickup Requests ({nearbyJobs.length})</h3>
       {nearbyJobs.length === 0 ? (
-        <p style={{ color: '#888', marginBottom: '2rem' }}>No open pickup requests right now.</p>
+        <p className="text-muted" style={{ marginBottom: '2rem' }}>No open pickup requests right now.</p>
       ) : (
         <div className="pickup-list" style={{ marginBottom: '2rem' }}>
           {nearbyJobs.map((job) => (
@@ -275,9 +276,9 @@ export default function CollectorPortal() {
       )}
 
       {/* Assigned & Collection History */}
-      <h3 style={{ color: '#1a472a', marginBottom: '0.75rem' }}>My Assigned Jobs &amp; Collection History ({assignedJobs.length})</h3>
+      <h3 className="section-heading" style={{ marginBottom: '0.75rem' }}>My Assigned Jobs &amp; Collection History ({assignedJobs.length})</h3>
       {assignedJobs.length === 0 ? (
-        <p style={{ color: '#888' }}>You have not accepted any pickups yet.</p>
+        <p className="text-muted">You have not accepted any pickups yet.</p>
       ) : (
         <div className="pickup-list">
           {assignedJobs.map((job) => (
@@ -319,7 +320,7 @@ export default function CollectorPortal() {
                   </div>
 
                   {['ON_THE_WAY', 'ARRIVED', 'WEIGHING'].includes(job.status) && (
-                    <div style={{ borderTop: '1px solid #eee', paddingTop: '0.6rem' }}>
+                    <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.6rem' }}>
                       <strong style={{ fontSize: '0.88rem' }}>Enter Actual Collected Weight:</strong>
                       {(job.items || []).map((item) => (
                         <div key={item.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.4rem' }}>
@@ -330,9 +331,10 @@ export default function CollectorPortal() {
                             min="0.01"
                             value={weightsByJob[job.id]?.[item.category] ?? ''}
                             onChange={(e) => handleWeightChange(job.id, item.category, e.target.value)}
-                            style={{ padding: '0.35rem 0.6rem', border: '1px solid #ddd', borderRadius: 6, width: 110 }}
+                            className="themed-input"
+                            style={{ padding: '0.35rem 0.6rem', borderRadius: 6, width: 110 }}
                           />
-                          <span style={{ fontSize: '0.82rem', color: '#666' }}>{item.unit}</span>
+                          <span className="text-secondary" style={{ fontSize: '0.82rem' }}>{item.unit}</span>
                         </div>
                       ))}
                       <button

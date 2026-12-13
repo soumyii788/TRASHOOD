@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.5rem;
-  background: #1a472a;
+  background: var(--nav-bg);
   color: white;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
   width: 100%;
@@ -32,14 +32,14 @@
 }
 
 .brand-hood {
-  color: #95d5b2;
+  color: var(--brand-on-dark);
 }
 
 .navbar-logo {
   width: 30px;
   height: 30px;
   object-fit: contain;
-  background: #eef0e6;
+  background: var(--brand-mint);
   border-radius: 8px;
   padding: 3px;
   box-sizing: border-box;
@@ -59,9 +59,9 @@
 
 /* Guest badge */
 .guest-pill {
-  background: rgba(149, 213, 178, 0.22);
-  border: 1px solid rgba(149, 213, 178, 0.55);
-  color: #d8f3dc;
+  background: rgba(204, 251, 241, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.55);
+  color: var(--brand-on-dark-pale);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -124,7 +124,7 @@
 .navbar button:focus-visible,
 .nav-drawer a:focus-visible,
 .nav-drawer button:focus-visible {
-  outline: 2px solid #b7e4c7;
+  outline: 2px solid var(--brand-on-dark-soft);
   outline-offset: 2px;
 }
 
@@ -142,9 +142,9 @@
   margin-block-start: 0.5rem;
   padding: 0.65rem;
   overflow: auto;
-  background: #173f25;
+  background: var(--nav-drawer-bg);
   color: #fff;
-  border: 1px solid rgba(183, 228, 199, 0.28);
+  border: 1px solid rgba(94, 234, 212, 0.28);
   border-radius: 14px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
 }
@@ -187,8 +187,8 @@
 }
 
 .nav-drawer-list a[aria-current="page"] {
-  background: rgba(149, 213, 178, 0.22);
-  border-left-color: #95d5b2;
+  background: rgba(94, 234, 212, 0.22);
+  border-left-color: var(--brand-on-dark);
   color: #fff;
   font-weight: 700;
 }

@@ -49,24 +49,21 @@ const BLOGS = [
     title: 'How to Sort Your Scrap at Home',
     excerpt: 'Separating metals, paper and plastic before pickup increases your payout and speeds up the collection. Here\'s a simple room-by-room guide.',
     readTime: '3 min read',
-    color: '#e8f5e9',
-    accent: '#2d6a4f',
+    variant: 'emerald',
   },
   {
     tag: 'Material Guide',
     title: 'Copper Is the Most Valuable Common Scrap Metal',
     excerpt: 'Copper wire and motor windings from old appliances often yield the highest per-kilo scrap value. Learn which household items contain recoverable copper.',
     readTime: '4 min read',
-    color: '#fff8e1',
-    accent: '#b45309',
+    variant: 'amber',
   },
   {
     tag: 'Sustainability',
     title: 'Why Recycling Your E-Waste Matters',
     excerpt: 'A single smartphone contains gold, silver and rare earth metals. Disposing electronics responsibly prevents toxic leaching and recovers valuable materials.',
     readTime: '5 min read',
-    color: '#e3f2fd',
-    accent: '#1565c0',
+    variant: 'cyan',
   },
 ]
 
@@ -124,7 +121,7 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
               onChange={(e) => setDateTime(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label>Notes <span style={{ fontWeight: 400, color: '#aaa' }}>(optional)</span></label>
+            <label>Notes <span className="label-note">(optional)</span></label>
             <textarea rows={2} placeholder="e.g. 3 bags of newspaper, old iron rod"
               value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
@@ -139,7 +136,7 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
 }
 
 // ── Wave Divider ──
-function WaveDivider({ flip = false, topColor = '#fff', bottomColor = '#f0faf4' }) {
+function WaveDivider({ flip = false, topColor = 'var(--bg)', bottomColor = 'var(--bg-subtle)' }) {
   return (
     <div className="wave-divider" style={{ background: bottomColor, transform: flip ? 'scaleX(-1)' : 'none' }}>
       <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -217,7 +214,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: hero → stats */}
-      <WaveDivider topColor="#0d2b17" bottomColor="#f7fbf8" />
+      <WaveDivider topColor="var(--hero-wave-top)" bottomColor="var(--bg-subtle)" />
 
       {/* ══════════════════════════════════
            SECTION 2 — STATS + QUICK ACTIONS
@@ -263,7 +260,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: stats → how it works */}
-      <WaveDivider topColor="#f7fbf8" bottomColor="#1a472a" />
+      <WaveDivider topColor="var(--bg-subtle)" bottomColor="var(--section-dark-bg)" />
 
       {/* ══════════════════════════════════
            SECTION 3 — HOW IT WORKS
@@ -286,7 +283,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: dark → white */}
-      <WaveDivider topColor="#1a472a" bottomColor="#fff" />
+      <WaveDivider topColor="var(--section-dark-bg)" bottomColor="var(--bg)" />
 
       {/* ══════════════════════════════════
            SECTION 4 — CATEGORY PREVIEWS
@@ -346,15 +343,15 @@ export default function Dashboard() {
           <p className="section-sub">Tips, facts and sustainability stories from the Trashhood team</p>
           <div className="blog-grid">
             {BLOGS.map((b, i) => (
-              <article className="blog-card" key={i} style={{ '--card-accent': b.accent, '--card-bg': b.color }}>
+              <article className={`blog-card blog-card--${b.variant}`} key={i}>
                 <div className="blog-tag-row">
-                  <span className="blog-tag" style={{ background: b.color, color: b.accent }}>{b.tag}</span>
+                  <span className="blog-tag">{b.tag}</span>
                 </div>
                 <h3 className="blog-title">{b.title}</h3>
                 <p className="blog-excerpt">{b.excerpt}</p>
                 <div className="blog-footer">
                   <span className="blog-read-time">{b.readTime}</span>
-                  <button type="button" className="blog-read-btn" style={{ color: b.accent }} onClick={() => navigate('/catalog')}>View catalog →</button>
+                  <button type="button" className="blog-read-btn" onClick={() => navigate('/catalog')}>View catalog →</button>
                 </div>
               </article>
             ))}
@@ -363,7 +360,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: blogs → trust */}
-      <WaveDivider topColor="#f8fdf9" bottomColor="#1a472a" />
+      <WaveDivider topColor="var(--bg-blogs)" bottomColor="var(--section-dark-bg)" />
 
       {/* ══════════════════════════════════
            SECTION 6 — TRUST INDICATORS

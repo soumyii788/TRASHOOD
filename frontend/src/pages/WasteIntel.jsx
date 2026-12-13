@@ -303,7 +303,7 @@ export default function WasteIntel() {
             </div>
 
             <div>
-              <span style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#555', marginBottom: '0.4rem' }}>
+              <span className="text-secondary" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.4rem' }}>
                 Or try a sample waste photo:
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
@@ -327,7 +327,7 @@ export default function WasteIntel() {
                 <img
                   src={previewUrl}
                   alt="Waste preview"
-                  style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 8, border: '1px solid #e5e7eb' }}
+                  style={{ maxWidth: '100%', maxHeight: 180, borderRadius: 8, border: '1px solid var(--border)' }}
                 />
                 <button
                   type="button"
@@ -404,10 +404,10 @@ export default function WasteIntel() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div>
-                  <strong style={{ fontSize: '1.15rem', textTransform: 'capitalize', color: '#1a472a' }}>
+                  <strong className="text-brand" style={{ fontSize: '1.15rem', textTransform: 'capitalize' }}>
                     {activeResult.predicted_category}
                   </strong>
-                  <span style={{ marginLeft: '0.5rem', fontSize: '0.88rem', color: '#555' }}>
+                  <span className="text-secondary" style={{ marginLeft: '0.5rem', fontSize: '0.88rem' }}>
                     Confidence: {(parseFloat(activeResult.confidence_score) * 100).toFixed(0)}%
                   </span>
                 </div>
@@ -418,13 +418,13 @@ export default function WasteIntel() {
 
               {activeResult.analysis_summary && <p style={{ margin: 0 }}>{activeResult.analysis_summary}</p>}
 
-              <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#d1fae5', background: '#f8fdf9' }}>
+              <div className="pickup-card pickup-card--tint" style={{ padding: '0.85rem 1rem', boxShadow: 'none' }}>
                 <p><strong>Segregation Guidance:</strong> {activeResult.segregation_guidance}</p>
                 <p><strong>Disposal Method:</strong> {activeResult.disposal_method}</p>
                 {activeResult.reuse_opportunities?.length > 0 && (
                   <div style={{ marginTop: '0.4rem' }}>
                     <strong style={{ fontSize: '0.88rem' }}>Reuse Opportunities:</strong>
-                    <ul style={{ margin: '0.25rem 0 0 1.2rem', padding: 0, fontSize: '0.86rem', color: '#444' }}>
+                    <ul className="text-secondary" style={{ margin: '0.25rem 0 0 1.2rem', padding: 0, fontSize: '0.86rem' }}>
                       {activeResult.reuse_opportunities.map((tip, idx) => (
                         <li key={idx}>{tip}</li>
                       ))}
@@ -435,26 +435,26 @@ export default function WasteIntel() {
 
               {/* Smart Valuation Breakdown */}
               <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none' }}>
-                <strong style={{ color: '#1a472a' }}>Smart Waste Valuation</strong>
+                <strong className="text-brand">Smart Waste Valuation</strong>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', marginTop: '0.5rem' }}>
                   <div>
-                    <small style={{ color: '#888' }}>Material Rate</small>
+                    <small className="text-muted">Material Rate</small>
                     <div><strong>₹{parseFloat(activeResult.valuation_breakdown?.rate || activeResult.applied_rate).toFixed(2)}</strong> /{activeResult.applied_unit}</div>
                   </div>
                   <div>
-                    <small style={{ color: '#888' }}>Submitted Qty</small>
+                    <small className="text-muted">Submitted Qty</small>
                     <div><strong>{activeResult.valuation_breakdown?.quantity || activeResult.submitted_quantity}</strong> {activeResult.submitted_unit}</div>
                   </div>
                   <div>
-                    <small style={{ color: '#888' }}>Estimated Value</small>
-                    <div style={{ color: '#2d6a4f' }}><strong>₹{parseFloat(activeResult.valuation_breakdown?.estimated_value || activeResult.estimated_value).toFixed(2)}</strong></div>
+                    <small className="text-muted">Estimated Value</small>
+                    <div className="text-brand"><strong>₹{parseFloat(activeResult.valuation_breakdown?.estimated_value || activeResult.estimated_value).toFixed(2)}</strong></div>
                   </div>
                 </div>
               </div>
 
               {/* Request Pickup from Submission */}
               {activeResult.pickup_detail ? (
-                <div className="pickup-card" style={{ padding: '0.85rem 1rem', boxShadow: 'none', borderColor: '#a7f3d0' }}>
+                <div className="pickup-card pickup-card--tint" style={{ padding: '0.85rem 1rem', boxShadow: 'none' }}>
                   <strong>Linked Pickup #{String(activeResult.pickup_detail.id).slice(0, 8).toUpperCase()}</strong>
                   <p>Status: <span className="badge success">{activeResult.pickup_detail.status}</span></p>
                   <p>Scheduled: {new Date(activeResult.pickup_detail.scheduled_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
@@ -463,12 +463,12 @@ export default function WasteIntel() {
                   )}
                 </div>
               ) : (
-                <form onSubmit={handleRequestPickup} className="profile-form" style={{ borderTop: '1px solid #eee', paddingTop: '0.75rem' }}>
+                <form onSubmit={handleRequestPickup} className="profile-form" style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }}>
                   <strong>3. Request Pickup for This Waste</strong>
                   {addresses.length === 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '0.85rem', color: '#555' }}>Add a pickup address to schedule collection.</span>
+                        <span className="text-secondary" style={{ fontSize: '0.85rem' }}>Add a pickup address to schedule collection.</span>
                         <button
                           type="button"
                           className="btn-clear"
@@ -552,16 +552,16 @@ export default function WasteIntel() {
 
       {/* Submission History */}
       <section style={{ marginTop: '2rem' }}>
-        <h3 style={{ color: '#1a472a', marginBottom: '0.75rem' }}>Recent Waste Submissions</h3>
+        <h3 className="section-heading" style={{ marginBottom: '0.75rem' }}>Recent Waste Submissions</h3>
         {submissions.length === 0 ? (
-          <p style={{ color: '#888' }}>No WasteIntel submissions yet.</p>
+          <p className="text-muted">No WasteIntel submissions yet.</p>
         ) : (
           <div className="pickup-list">
             {submissions.map((s) => (
               <div
                 key={s.id}
-                className="pickup-card"
-                style={{ cursor: 'pointer', borderColor: activeResult?.id === s.id ? '#1a472a' : '#f0f0f0' }}
+                className={`pickup-card${activeResult?.id === s.id ? ' pickup-card--selected' : ''}`}
+                style={{ cursor: 'pointer' }}
                 onClick={() => { setActiveResult(s); setPickupMsg(''); setPickupErr('') }}
               >
                 <div className="pickup-header">

@@ -77,7 +77,7 @@ export default function Wallet() {
           </div>
 
           <form onSubmit={handleWithdraw} className="pickup-card" style={{ marginTop: '1.25rem', display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
-            <label htmlFor="withdraw-amount" style={{ fontWeight: 600, fontSize: '0.9rem', color: '#1a472a' }}>
+            <label htmlFor="withdraw-amount" className="text-brand" style={{ fontWeight: 600, fontSize: '0.9rem' }}>
               Request Payout (INR)
             </label>
             <input
@@ -88,13 +88,14 @@ export default function Wallet() {
               placeholder="Amount"
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
-              style={{ padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: 8, width: 140 }}
+              className="themed-input"
+              style={{ padding: '0.5rem 0.75rem', width: 140 }}
             />
             <button type="submit" className="schedule-cta-btn" disabled={withdrawing}>
               {withdrawing ? 'Submitting…' : 'Withdraw'}
             </button>
-            {withdrawErr && <span style={{ color: '#b91c1c', fontSize: '0.85rem' }}>{withdrawErr}</span>}
-            {withdrawMsg && <span style={{ color: '#1a472a', fontSize: '0.85rem', fontWeight: 600 }}>{withdrawMsg}</span>}
+            {withdrawErr && <span className="text-error" style={{ fontSize: '0.85rem' }}>{withdrawErr}</span>}
+            {withdrawMsg && <span className="text-brand" style={{ fontSize: '0.85rem', fontWeight: 600 }}>{withdrawMsg}</span>}
           </form>
 
           <h3 style={{ marginTop: '2rem', marginBottom: '1rem', fontSize: '1.1rem' }}>
@@ -104,7 +105,7 @@ export default function Wallet() {
           {transactions.length === 0 ? (
             <div className="state-box" style={{ padding: '3rem 1rem' }}>
               <span>No transactions yet.</span>
-              <p style={{ fontSize: '0.85rem', color: '#888', margin: 0 }}>
+              <p className="text-muted" style={{ fontSize: '0.85rem', margin: 0 }}>
                 Complete a scrap pickup to earn wallet credits.
               </p>
             </div>

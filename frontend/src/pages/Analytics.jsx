@@ -129,7 +129,7 @@ export default function Analytics() {
           </div>
 
           {/* Waste by Category */}
-          <h3 style={{ color: '#1a472a', marginTop: '1.5rem', marginBottom: '0.75rem' }}>
+          <h3 className="section-heading" style={{ marginTop: '1.5rem', marginBottom: '0.75rem' }}>
             Waste Submitted &amp; Collected by Category
           </h3>
           {analytics.waste_by_category?.length ? (
@@ -156,13 +156,13 @@ export default function Analytics() {
               </tbody>
             </table>
           ) : (
-            <p style={{ color: '#888' }}>No waste submissions recorded yet.</p>
+            <p className="text-muted">No waste submissions recorded yet.</p>
           )}
 
           {/* Recyclable Distribution + Household vs Business */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginTop: '1.75rem' }}>
             <div className="pickup-card">
-              <h3 style={{ marginTop: 0, color: '#1a472a' }}>Recyclable Distribution</h3>
+              <h3 className="section-heading" style={{ marginTop: 0 }}>Recyclable Distribution</h3>
               <p>
                 <strong>Recyclable Materials:</strong>{' '}
                 {analytics.recyclable_distribution?.recyclable?.submission_count ?? 0} submissions (
@@ -176,7 +176,7 @@ export default function Analytics() {
             </div>
 
             <div className="pickup-card">
-              <h3 style={{ marginTop: 0, color: '#1a472a' }}>Household vs Business</h3>
+              <h3 className="section-heading" style={{ marginTop: 0 }}>Household vs Business</h3>
               {(analytics.participation_breakdown || []).map((p) => (
                 <p key={p.customer_type}>
                   <strong>{p.label}:</strong> {p.customer_count} accounts · {p.submissions_count} submissions ·{' '}
@@ -187,7 +187,7 @@ export default function Analytics() {
           </div>
 
           {/* Collector Activity */}
-          <h3 style={{ color: '#1a472a', marginTop: '1.75rem', marginBottom: '0.75rem' }}>
+          <h3 className="section-heading" style={{ marginTop: '1.75rem', marginBottom: '0.75rem' }}>
             Collector Activity ({analytics.collector_activity?.available_collectors ?? 0}/
             {analytics.collector_activity?.total_collectors ?? 0} available)
           </h3>
@@ -215,13 +215,13 @@ export default function Analytics() {
               </tbody>
             </table>
           ) : (
-            <p style={{ color: '#888' }}>No collectors registered yet.</p>
+            <p className="text-muted">No collectors registered yet.</p>
           )}
         </>
       )}
 
       {/* Configurable Material Rates (Editable for ADMIN) */}
-      <h3 style={{ color: '#1a472a', marginTop: '2rem', marginBottom: '0.5rem' }}>
+      <h3 className="section-heading" style={{ marginTop: '2rem', marginBottom: '0.5rem' }}>
         Configurable Material Rates {role === 'ADMIN' ? '(Admin Editor)' : '(Read-Only)'}
       </h3>
       {rateMsg && <div className="price-disclaimer">{rateMsg}</div>}
@@ -249,7 +249,8 @@ export default function Analytics() {
                     min="0"
                     value={rateEdits[r.id] ?? r.rate_per_unit}
                     onChange={(e) => setRateEdits((prev) => ({ ...prev, [r.id]: e.target.value }))}
-                    style={{ width: 90, padding: '0.3rem 0.5rem', border: '1px solid #ddd', borderRadius: 6 }}
+                    className="themed-input"
+                    style={{ width: 90, padding: '0.3rem 0.5rem', borderRadius: 6 }}
                   />
                 ) : (
                   `₹${parseFloat(r.rate_per_unit).toFixed(2)}`

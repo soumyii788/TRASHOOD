@@ -4,13 +4,13 @@ import { getPickupHistory } from '../api/services'
 import './Page.css'
 
 const STATUS_COLOR = {
-  REQUESTED: '#f6ad55',
-  ASSIGNED: '#63b3ed',
-  ON_THE_WAY: '#68d391',
-  ARRIVED: '#38b2ac',
-  WEIGHING: '#805ad5',
-  COMPLETED: '#48bb78',
-  CANCELLED: '#fc8181',
+  REQUESTED: '#b45309',
+  ASSIGNED: '#0369a1',
+  ON_THE_WAY: '#047857',
+  ARRIVED: '#0f766e',
+  WEIGHING: '#6d28d9',
+  COMPLETED: '#065f46',
+  CANCELLED: '#b91c1c',
 }
 
 const STATUS_LABEL = {
@@ -63,10 +63,10 @@ export default function Pickups() {
       {!loading && !error && pickups.length === 0 && (
         <div className="state-box">
           <span>No pickups yet.</span>
-          <p style={{ fontSize: '0.88rem', color: '#aaa', margin: 0 }}>
+          <p className="text-muted" style={{ fontSize: '0.88rem', margin: 0 }}>
             Schedule your first pickup from the dashboard.
           </p>
-          <button type="button" className="btn-primary" style={{ background: '#1a472a', color: 'white', border: 'none', borderRadius: 8, padding: '0.6rem 1.25rem', cursor: 'pointer', fontSize: '0.9rem' }} onClick={() => navigate('/')}>
+          <button type="button" className="schedule-cta-btn" onClick={() => navigate('/')}>
             Schedule Now
           </button>
         </div>
@@ -79,7 +79,7 @@ export default function Pickups() {
             <div className="pickup-card" key={p.id}>
               <div className="pickup-header">
                 <span className="pickup-id">#{String(p.id).slice(0, 8).toUpperCase()}</span>
-                <span className="pickup-status" style={{ background: STATUS_COLOR[p.status] || '#aaa' }}>
+                <span className="pickup-status" style={{ background: STATUS_COLOR[p.status] || '#475569' }}>
                   {STATUS_LABEL[p.status] || p.status}
                 </span>
               </div>
