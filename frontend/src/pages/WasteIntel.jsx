@@ -6,33 +6,32 @@ import {
   getWasteSubmissions,
   requestPickupFromSubmission,
 } from '../api/services'
-import sampleBottle from '../assets/hero-bottle.jpg'
-import samplePaper from '../assets/hero-recycle.jpg'
-import samplePlasticBag from '../assets/recycle-bag.jpg'
+import DenotationPicture from '../components/DenotationPicture'
+import { PICTURES } from '../utils/pictures'
 import './Page.css'
 import './Profile.css'
 
 const SAMPLE_WASTE_PHOTOS = [
   {
     label: 'Plastic Bottles',
-    src: sampleBottle,
+    src: PICTURES.plastic.src,
     filename: 'plastic-bottles.jpg',
     notes: 'rinsed PET plastic bottles',
     qty: '2.5',
   },
   {
-    label: 'Cardboard & Paper',
-    src: samplePaper,
-    filename: 'cardboard-paper.jpg',
-    notes: 'bundled cardboard boxes and newspaper',
+    label: 'Paper & Newspapers',
+    src: PICTURES.paper.src,
+    filename: 'bundled-paper.jpg',
+    notes: 'bundled newspapers and office paper',
     qty: '4.0',
   },
   {
-    label: 'Plastic Bags',
-    src: samplePlasticBag,
-    filename: 'plastic-bags.jpg',
-    notes: 'clean dry plastic carry bags',
-    qty: '1.0',
+    label: 'E-Waste & Electronics',
+    src: PICTURES.ewaste.src,
+    filename: 'ewaste-circuit-boards.jpg',
+    notes: 'old circuit boards, cables, and phone components',
+    qty: '1.5',
   },
 ]
 
@@ -280,11 +279,16 @@ export default function WasteIntel() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">WasteIntel AI</h2>
-      <p className="page-subtitle">
-        Upload a waste photo to identify material category, get segregation and reuse guidance in English,
-        Hindi or Hinglish, view an estimated recyclable value, and book a pickup.
-      </p>
+      <div className="page-header-row">
+        <DenotationPicture name="wasteintel" className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">WasteIntel AI</h2>
+          <p className="page-subtitle">
+            Upload a waste photo to identify material category, get segregation and reuse guidance in English,
+            Hindi or Hinglish, view an estimated recyclable value, and book a pickup.
+          </p>
+        </div>
+      </div>
 
       <div className="profile-grid">
         {/* Upload & Analyze Card */}
@@ -314,9 +318,15 @@ export default function WasteIntel() {
                     className="btn-clear"
                     disabled={analyzing}
                     onClick={() => handleTrySample(sample)}
-                    style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}
+                    style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
                   >
-                    {sample.label}
+                    <img
+                      src={sample.src}
+                      alt=""
+                      aria-hidden="true"
+                      style={{ width: 24, height: 18, borderRadius: 4, objectFit: 'cover' }}
+                    />
+                    <span>{sample.label}</span>
                   </button>
                 ))}
               </div>
@@ -398,18 +408,22 @@ export default function WasteIntel() {
 
           {!activeResult ? (
             <div className="state-box" style={{ padding: '2rem 1rem' }}>
+              <DenotationPicture name="wasteintel" className="state-pic" />
               <span>Submit an image to see material classification, segregation tips, and estimated value.</span>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.75rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <div>
-                  <strong className="text-brand" style={{ fontSize: '1.15rem', textTransform: 'capitalize' }}>
-                    {activeResult.predicted_category}
-                  </strong>
-                  <span className="text-secondary" style={{ marginLeft: '0.5rem', fontSize: '0.88rem' }}>
-                    Confidence: {(parseFloat(activeResult.confidence_score) * 100).toFixed(0)}%
-                  </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <DenotationPicture category={activeResult.predicted_category} className="inline-pic" />
+                  <div>
+                    <strong className="text-brand" style={{ fontSize: '1.15rem', textTransform: 'capitalize' }}>
+                      {activeResult.predicted_category}
+                    </strong>
+                    <span className="text-secondary" style={{ marginLeft: '0.5rem', fontSize: '0.88rem' }}>
+                      Confidence: {(parseFloat(activeResult.confidence_score) * 100).toFixed(0)}%
+                    </span>
+                  </div>
                 </div>
                 <span className={`badge ${activeResult.is_ai_fallback ? 'credit' : 'success'}`}>
                   {activeResult.is_ai_fallback ? 'Estimated Match' : `AI Vision (${activeResult.provider_name})`}
@@ -565,9 +579,12 @@ export default function WasteIntel() {
                 onClick={() => { setActiveResult(s); setPickupMsg(''); setPickupErr('') }}
               >
                 <div className="pickup-header">
-                  <strong style={{ textTransform: 'capitalize' }}>
-                    {s.predicted_category} ({s.submitted_quantity} {s.submitted_unit})
-                  </strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <DenotationPicture category={s.predicted_category} className="inline-pic inline-pic--sm" />
+                    <strong style={{ textTransform: 'capitalize' }}>
+                      {s.predicted_category} ({s.submitted_quantity} {s.submitted_unit})
+                    </strong>
+                  </div>
                   <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                     <span className={`badge ${s.is_ai_fallback ? 'credit' : 'success'}`}>
                       {s.is_ai_fallback ? 'Estimated' : 'AI Vision'}

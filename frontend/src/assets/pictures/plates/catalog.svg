@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="catalog">
+  <defs>
+    <linearGradient id="bg-catalog" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-catalog" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-catalog" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-catalog)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-catalog)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-catalog)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="38" y="26" width="36" height="30" rx="5" fill="rgba(20,184,166,0.16)"/>
+          <rect x="86" y="26" width="36" height="30" rx="5" fill="rgba(20,184,166,0.10)"/>
+          <rect x="38" y="64" width="36" height="30" rx="5" fill="rgba(20,184,166,0.10)"/>
+          <rect x="86" y="64" width="36" height="30" rx="5" fill="rgba(20,184,166,0.16)"/>
+          <line x1="46" y1="38" x2="66" y2="38" stroke-width="1.6"/>
+          <line x1="94" y1="38" x2="114" y2="38" stroke-width="1.6"/>
+          <line x1="46" y1="76" x2="66" y2="76" stroke-width="1.6"/>
+          <line x1="94" y1="76" x2="114" y2="76" stroke-width="1.6"/>
+        </g>
+</svg>

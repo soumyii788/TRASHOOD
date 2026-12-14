@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="rubber">
+  <defs>
+    <linearGradient id="bg-rubber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="glow-rubber" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-rubber" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-rubber)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-rubber)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-rubber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="80" cy="60" r="34" stroke-width="3.2"/>
+          <circle cx="80" cy="60" r="24" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="80" cy="60" r="14" stroke-width="2.2"/>
+          <circle cx="80" cy="60" r="4" fill="#5eead4" stroke="none"/>
+          <line x1="80" y1="26" x2="80" y2="46"/><line x1="80" y1="74" x2="80" y2="94"/>
+          <line x1="46" y1="60" x2="66" y2="60"/><line x1="94" y1="60" x2="114" y2="60"/>
+        </g>
+</svg>

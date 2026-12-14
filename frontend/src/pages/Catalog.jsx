@@ -1,22 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { getCategories, getPublicCategories } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
-
-function catCode(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return 'FE'
-  if (n.includes('copper')) return 'CU'
-  if (n.includes('aluminium') || n.includes('aluminum')) return 'AL'
-  if (n.includes('metal')) return 'MT'
-  if (n.includes('paper') || n.includes('newspaper')) return 'PP'
-  if (n.includes('card')) return 'CB'
-  if (n.includes('plastic')) return 'PL'
-  if (n.includes('e-waste') || n.includes('electron')) return 'EW'
-  if (n.includes('glass')) return 'GL'
-  if (n.includes('rubber') || n.includes('tyre')) return 'RB'
-  if (n.includes('wood')) return 'WD'
-  return 'RC'
-}
 
 export default function Catalog() {
   const [categories, setCategories] = useState([])
@@ -49,10 +34,15 @@ export default function Catalog() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">Scrap Catalog</h2>
-      <p className="page-subtitle">
-        Browse all accepted scrap categories.
-      </p>
+      <div className="page-header-row">
+        <DenotationPicture name="catalog" className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">Scrap Catalog</h2>
+          <p className="page-subtitle">
+            Browse all accepted scrap categories.
+          </p>
+        </div>
+      </div>
 
       {/* Search toolbar */}
       <div className="toolbar">
@@ -78,6 +68,7 @@ export default function Catalog() {
       {/* Empty search */}
       {!loading && !error && filtered.length === 0 && (
         <div className="state-box">
+          <DenotationPicture name="search-empty" className="state-pic" />
           <span>No categories match "<strong>{search}</strong>"</span>
           <button type="button" className="btn-clear" onClick={() => setSearch('')}>Clear search</button>
         </div>
@@ -99,9 +90,9 @@ export default function Catalog() {
                 aria-expanded={isExpanded}
               >
                 <div className="cat-icon">
-                  {cat.icon
-                    ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-                    : <span className="cat-code-badge">{catCode(cat.name)}</span>}
+                  <div className="cat-photo-frame">
+                    <DenotationPicture category={cat.name} iconUrl={cat.icon} />
+                  </div>
                 </div>
                 <h3>{cat.name}</h3>
                 <p className="price">

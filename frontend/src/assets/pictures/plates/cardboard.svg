@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="cardboard">
+  <defs>
+    <linearGradient id="bg-cardboard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1b16"/>
+      <stop offset="100%" stop-color="#2d241b"/>
+    </linearGradient>
+    <radialGradient id="glow-cardboard" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#d4a775" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#d4a775" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-cardboard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-cardboard)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-cardboard)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <polygon points="34,74 80,92 126,74 126,88 80,106 34,88" fill="#8b6239" stroke="#d4a775" stroke-width="1.4"/>
+          <polygon points="34,62 80,80 126,62 126,74 80,92 34,74" fill="#a27546" stroke="#deb686" stroke-width="1.4"/>
+          <polygon points="34,50 80,68 126,50 126,62 80,80 34,62" fill="#b78958" stroke="#e8c79e" stroke-width="1.4"/>
+          <polygon points="34,50 80,32 126,50 80,68" fill="#cfa16f" stroke="#f0d5b4" stroke-width="1.4"/>
+          <line x1="57" y1="41" x2="103" y2="59" stroke="#e7cfb0" stroke-width="3.5" opacity="0.8"/>
+          <line x1="80" y1="68" x2="80" y2="106" stroke="#d4a775" stroke-width="1.2" opacity="0.5"/>
+          <path d="M44 76l3 2 3-2 3 2 3-2 3 2 3-2 3 2 3-2" fill="none" stroke="#4a3118" stroke-width="1.2"/>
+          <path d="M90 88l3-2 3 2 3-2 3 2 3-2 3 2 3-2" fill="none" stroke="#4a3118" stroke-width="1.2"/>
+        </g>
+</svg>

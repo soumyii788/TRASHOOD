@@ -1,24 +1,9 @@
 import { useEffect, useState, useMemo } from 'react'
 import { getCategories, getPublicCategories } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 
 const UNIT_LABELS = { kg: '/kg', unit: '/unit', litre: '/litre' }
-
-function catCode(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return 'FE'
-  if (n.includes('copper')) return 'CU'
-  if (n.includes('aluminium') || n.includes('aluminum')) return 'AL'
-  if (n.includes('metal')) return 'MT'
-  if (n.includes('paper') || n.includes('newspaper')) return 'PP'
-  if (n.includes('card')) return 'CB'
-  if (n.includes('plastic')) return 'PL'
-  if (n.includes('e-waste') || n.includes('electron')) return 'EW'
-  if (n.includes('glass')) return 'GL'
-  if (n.includes('rubber') || n.includes('tyre')) return 'RB'
-  if (n.includes('wood')) return 'WD'
-  return 'RC'
-}
 
 export default function PriceList() {
   const [categories, setCategories] = useState([])
@@ -66,10 +51,15 @@ export default function PriceList() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">Scrap Price List</h2>
-      <p className="page-subtitle">
-        Browse current rates by scrap category.
-      </p>
+      <div className="page-header-row">
+        <DenotationPicture name="pricelist" className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">Scrap Price List</h2>
+          <p className="page-subtitle">
+            Browse current rates by scrap category.
+          </p>
+        </div>
+      </div>
 
       {/* Toolbar */}
       <div className="toolbar">
@@ -109,6 +99,7 @@ export default function PriceList() {
       {/* Empty */}
       {!loading && !error && filtered.length === 0 && (
         <div className="state-box">
+          <DenotationPicture name="search-empty" className="state-pic" />
           <span>No results for "<strong>{search}</strong>"</span>
           <button type="button" className="btn-clear" onClick={() => { setSearch(''); setUnitFilter('all') }}>
             Clear filters
@@ -123,7 +114,7 @@ export default function PriceList() {
           <table className="price-table">
             <thead>
               <tr>
-                <th style={{ width: 48 }} />
+                <th style={{ width: 64 }} />
                 <th>Category</th>
                 <th>Description</th>
                 <th>Accepted Items</th>
@@ -133,12 +124,8 @@ export default function PriceList() {
             <tbody>
               {filtered.map((cat) => (
                 <tr key={cat.id}>
-                  <td className="emoji-col">
-                    {cat.icon ? (
-                      <img src={cat.icon} alt="" width={32} />
-                    ) : (
-                      <span className="cat-code-badge cat-code-badge--sm">{catCode(cat.name)}</span>
-                    )}
+                  <td className="cat-thumb-col">
+                    <DenotationPicture category={cat.name} iconUrl={cat.icon} className="cat-thumb-img" />
                   </td>
                   <td className="cat-name-col"><strong>{cat.name}</strong></td>
                   <td className="desc-col">{cat.description || '—'}</td>

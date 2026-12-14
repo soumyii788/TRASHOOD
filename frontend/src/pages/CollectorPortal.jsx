@@ -11,6 +11,8 @@ import {
   updateJobStatus,
   weighJob,
 } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
+import { getVehiclePicture } from '../utils/pictures'
 import './Page.css'
 
 export default function CollectorPortal() {
@@ -207,14 +209,23 @@ export default function CollectorPortal() {
   return (
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div>
-          <h2 className="page-heading">Collector Pickup Portal</h2>
-          <p className="page-subtitle" style={{ margin: 0 }}>
-            View available pickup requests, accept jobs, record collected weights, and confirm collections.
-          </p>
+        <div className="page-header-row" style={{ marginBottom: 0 }}>
+          <DenotationPicture name="collector" className="page-header-pic" />
+          <div>
+            <h2 className="page-heading">Collector Pickup Portal</h2>
+            <p className="page-subtitle" style={{ margin: 0 }}>
+              View available pickup requests, accept jobs, record collected weights, and confirm collections.
+            </p>
+          </div>
         </div>
         {collectorProfile && (
           <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <img
+              src={getVehiclePicture(collectorProfile.vehicle_type).src}
+              alt=""
+              aria-hidden="true"
+              className="denotation-pic inline-pic"
+            />
             <select
               aria-label="Vehicle type"
               value={collectorProfile.vehicle_type}
@@ -245,7 +256,10 @@ export default function CollectorPortal() {
           {nearbyJobs.map((job) => (
             <div className="pickup-card" key={job.id}>
               <div className="pickup-header">
-                <span className="pickup-id">#{String(job.id).slice(0, 8).toUpperCase()}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <DenotationPicture name="pickup" className="inline-pic inline-pic--sm" />
+                  <span className="pickup-id">#{String(job.id).slice(0, 8).toUpperCase()}</span>
+                </div>
                 <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                   <span className="badge pending">{job.customer_type || 'HOUSEHOLD'}</span>
                   <span className="badge credit">Est. ₹{parseFloat(job.estimated_payout || 0).toFixed(2)}</span>
@@ -284,7 +298,10 @@ export default function CollectorPortal() {
           {assignedJobs.map((job) => (
             <div className="pickup-card" key={job.id}>
               <div className="pickup-header">
-                <span className="pickup-id">#{String(job.id).slice(0, 8).toUpperCase()}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <DenotationPicture name="pickup" className="inline-pic inline-pic--sm" />
+                  <span className="pickup-id">#{String(job.id).slice(0, 8).toUpperCase()}</span>
+                </div>
                 <span className={`badge ${job.status === 'COMPLETED' ? 'success' : 'pending'}`}>
                   {job.status}
                 </span>

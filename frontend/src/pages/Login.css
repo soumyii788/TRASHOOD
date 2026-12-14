@@ -72,10 +72,18 @@
 .login-bullets li {
   font-size: 0.95rem;
   font-weight: 500;
-  opacity: 0.9;
+  opacity: 0.92;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
+}
+.login-bullet-pic {
+  width: 32px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
 }
 
 /* ─── Scrollable trash image gallery ─────────────────────── */

@@ -242,7 +242,11 @@
 .quick-btn:hover { border-color: var(--border-accent); background: var(--surface-tint-soft); color: var(--brand-primary); transform: translateY(-2px); }
 .quick-btn.primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--btn-primary-bg); }
 .quick-btn.primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-text); }
-.qb-icon { font-size: 1.5rem; }
+.qb-pic {
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+}
 
 /* ══════════════════════════════════════════════════
    HOW IT WORKS — dark cards
@@ -282,7 +286,14 @@
   justify-content: center;
   box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
-.hiw-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.hiw-pic {
+  width: 96px;
+  height: 72px;
+  margin: 0.4rem auto 0.9rem;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
 .hiw-card h3 { font-size: 1rem; margin: 0 0 0.5rem; color: var(--brand-on-dark-pale); font-weight: 700; }
 .hiw-card p  { font-size: 0.82rem; color: rgba(255,255,255,0.78); margin: 0; line-height: 1.6; }
 
@@ -379,12 +390,27 @@
   --blog-tag-accent: var(--status-info-text);
 }
 
+.blog-cover-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 0.25rem;
+}
+.blog-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+  border-radius: 0;
+}
 .blog-tag-row {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
-.blog-emoji { font-size: 1.5rem; }
 .blog-tag {
   font-size: 0.72rem;
   font-weight: 700;
@@ -447,7 +473,13 @@
   transition: background 0.2s;
 }
 .trust-item-card:hover { background: rgba(255,255,255,0.14); }
-.trust-item-icon { font-size: 2.25rem; display: block; margin-bottom: 0.6rem; }
+.trust-item-pic {
+  width: 72px;
+  height: 54px;
+  margin: 0 auto 0.75rem;
+  border-radius: 10px;
+  border-color: rgba(255, 255, 255, 0.18);
+}
 .trust-item-card h4 { color: var(--brand-on-dark-pale); font-size: 0.95rem; font-weight: 700; margin: 0 0 0.4rem; }
 .trust-item-card p  { color: rgba(255,255,255,0.75); font-size: 0.8rem; margin: 0; line-height: 1.5; }
 
@@ -504,7 +536,20 @@
   transition: color 0.15s;
 }
 .footer-link:hover { color: var(--brand-on-dark); }
-.footer-contact-line { font-size: 0.85rem; color: #94a3b8; margin: 0.25rem 0; }
+.footer-contact-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin: 0.35rem 0;
+}
+.footer-contact-pic {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  border-color: rgba(255, 255, 255, 0.16);
+}
 .footer-contact-line a { color: var(--brand-on-dark-pale); text-decoration: none; transition: color 0.15s; }
 .footer-contact-line a:hover { color: var(--brand-on-dark); text-decoration: underline; }
 
@@ -545,7 +590,13 @@
   box-shadow: 0 24px 80px rgba(0,0,0,0.35);
   text-align: center;
 }
-.modal-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.modal-pic {
+  width: 80px;
+  height: 60px;
+  margin: 0 auto 0.85rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
 .modal-card h2 { margin: 0 0 0.35rem; color: var(--text-h); font-size: 1.3rem; font-weight: 800; }
 .modal-subtitle { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 1.5rem; }
 .modal-close {

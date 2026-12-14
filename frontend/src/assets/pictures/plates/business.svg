@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="business">
+  <defs>
+    <linearGradient id="bg-business" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-business" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-business" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-business)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-business)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-business)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="42" y="24" width="44" height="72" rx="2" fill="rgba(20,184,166,0.14)"/>
+          <rect x="86" y="44" width="32" height="52" rx="2" fill="rgba(20,184,166,0.09)"/>
+          <line x1="54" y1="38" x2="60" y2="38"/><line x1="68" y1="38" x2="74" y2="38"/>
+          <line x1="54" y1="52" x2="60" y2="52"/><line x1="68" y1="52" x2="74" y2="52"/>
+          <line x1="54" y1="66" x2="60" y2="66"/><line x1="68" y1="66" x2="74" y2="66"/>
+          <line x1="96" y1="58" x2="108" y2="58"/><line x1="96" y1="72" x2="108" y2="72"/>
+        </g>
+</svg>

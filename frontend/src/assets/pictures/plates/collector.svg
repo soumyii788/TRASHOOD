@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="collector">
+  <defs>
+    <linearGradient id="bg-collector" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-collector" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-collector" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-collector)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-collector)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-collector)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="80" cy="42" r="14" fill="rgba(20,184,166,0.14)"/>
+          <path d="M50 92c0-16 13-26 30-26s30 10 30 26" fill="rgba(20,184,166,0.10)"/>
+          <polyline points="68,42 74,48 92,32" stroke-width="2.2" opacity="0"/>
+          <rect x="64" y="72" width="32" height="14" rx="3" fill="rgba(94,234,212,0.14)"/>
+        </g>
+</svg>

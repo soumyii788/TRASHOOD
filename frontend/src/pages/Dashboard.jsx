@@ -7,6 +7,7 @@ import {
 import heroImg from '../assets/hero-bottle.jpg'
 import logoIcon from '../assets/trashhood-icon.png'
 import recycleBagImg from '../assets/recycle-bag.jpg'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 import './Dashboard.css'
 
@@ -18,33 +19,18 @@ function getMinPickupStr() {
   return d.toISOString().slice(0, 16)
 }
 
-function catCode(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return 'FE'
-  if (n.includes('copper')) return 'CU'
-  if (n.includes('aluminium') || n.includes('aluminum')) return 'AL'
-  if (n.includes('metal')) return 'MT'
-  if (n.includes('paper') || n.includes('newspaper')) return 'PP'
-  if (n.includes('card')) return 'CB'
-  if (n.includes('plastic')) return 'PL'
-  if (n.includes('e-waste') || n.includes('electron')) return 'EW'
-  if (n.includes('glass')) return 'GL'
-  if (n.includes('rubber') || n.includes('tyre')) return 'RB'
-  if (n.includes('wood')) return 'WD'
-  return 'RC'
-}
-
 // ── How It Works steps ──
 const STEPS = [
-  { title: 'Select Your Scrap', desc: 'Browse categories and estimate the weight of items you want to sell.' },
-  { title: 'Schedule a Pickup', desc: 'Pick a date and time. Our collector comes to your doorstep for free.' },
-  { title: 'We Weigh & Verify', desc: 'Your scrap is weighed on-site with a calibrated scale. No guesswork.' },
-  { title: 'Instant Wallet Credit', desc: 'Earnings hit your wallet the moment the pickup is marked complete.' },
+  { pic: 'catalog', title: 'Select Your Scrap', desc: 'Browse categories and estimate the weight of items you want to sell.' },
+  { pic: 'schedule', title: 'Schedule a Pickup', desc: 'Pick a date and time. Our collector comes to your doorstep for free.' },
+  { pic: 'weighing', title: 'We Weigh & Verify', desc: 'Your scrap is weighed on-site with a calibrated scale. No guesswork.' },
+  { pic: 'wallet', title: 'Instant Wallet Credit', desc: 'Earnings hit your wallet the moment the pickup is marked complete.' },
 ]
 
 // ── Knowledge hub articles ──
 const BLOGS = [
   {
+    pic: 'mixed',
     tag: 'Recycling Tips',
     title: 'How to Sort Your Scrap at Home',
     excerpt: 'Separating metals, paper and plastic before pickup increases your payout and speeds up the collection. Here\'s a simple room-by-room guide.',
@@ -52,6 +38,7 @@ const BLOGS = [
     variant: 'emerald',
   },
   {
+    pic: 'copper',
     tag: 'Material Guide',
     title: 'Copper Is the Most Valuable Common Scrap Metal',
     excerpt: 'Copper wire and motor windings from old appliances often yield the highest per-kilo scrap value. Learn which household items contain recoverable copper.',
@@ -59,6 +46,7 @@ const BLOGS = [
     variant: 'amber',
   },
   {
+    pic: 'ewaste',
     tag: 'Sustainability',
     title: 'Why Recycling Your E-Waste Matters',
     excerpt: 'A single smartphone contains gold, silver and rare earth metals. Disposing electronics responsibly prevents toxic leaching and recovers valuable materials.',
@@ -95,6 +83,7 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="modal-close" aria-label="Close modal" onClick={onClose}>×</button>
+        <DenotationPicture name="schedule" className="modal-pic" />
         <h2>Schedule a Free Pickup</h2>
         <p className="modal-subtitle">We'll send a verified collector to your door.</p>
         <form onSubmit={handleSubmit} className="pickup-form">
@@ -227,12 +216,13 @@ export default function Dashboard() {
           </h2>
           <div className="stats-grid" style={{ marginTop: '1.5rem' }}>
             {[
-              { label: 'Wallet Balance', value: `₹${parseFloat(balance || 0).toFixed(2)}` },
-              { label: 'Total Pickups', value: pickupCount },
-              { label: 'Account Status', value: isGuest ? 'Guest' : 'Active' },
-              { label: 'Pending Withdrawals', value: `₹${parseFloat(pendingBalance || 0).toFixed(2)}` },
+              { pic: 'wallet', label: 'Wallet Balance', value: `₹${parseFloat(balance || 0).toFixed(2)}` },
+              { pic: 'pickup', label: 'Total Pickups', value: pickupCount },
+              { pic: 'verified', label: 'Account Status', value: isGuest ? 'Guest' : 'Active' },
+              { pic: 'analytics', label: 'Pending Withdrawals', value: `₹${parseFloat(pendingBalance || 0).toFixed(2)}` },
             ].map((s) => (
               <div className="stat-card" key={s.label}>
+                <DenotationPicture name={s.pic} className="stat-pic" />
                 <div>
                   <p className="stat-label">{s.label}</p>
                   <h3>{s.value}</h3>
@@ -243,15 +233,16 @@ export default function Dashboard() {
 
           <div className="quick-actions" style={{ marginTop: '1.75rem' }}>
             {[
-              { label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
-              { label: 'WasteIntel AI', action: () => navigate('/waste-intel') },
-              { label: 'Browse Catalog', action: () => navigate('/catalog') },
-              { label: 'Track Pickups', action: () => navigate('/pickups') },
-              { label: 'Analytics', action: () => navigate('/analytics') },
-              { label: 'My Wallet', action: () => navigate('/wallet') },
-              { label: 'Price List', action: () => navigate('/prices') },
+              { pic: 'schedule', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
+              { pic: 'wasteintel', label: 'WasteIntel AI', action: () => navigate('/waste-intel') },
+              { pic: 'catalog', label: 'Browse Catalog', action: () => navigate('/catalog') },
+              { pic: 'pickup', label: 'Track Pickups', action: () => navigate('/pickups') },
+              { pic: 'analytics', label: 'Analytics', action: () => navigate('/analytics') },
+              { pic: 'wallet', label: 'My Wallet', action: () => navigate('/wallet') },
+              { pic: 'pricelist', label: 'Price List', action: () => navigate('/prices') },
             ].map((q) => (
               <button type="button" key={q.label} className={`quick-btn${q.primary ? ' primary' : ''}`} onClick={q.action}>
+                <DenotationPicture name={q.pic} className="qb-pic" />
                 <span>{q.label}</span>
               </button>
             ))}
@@ -274,6 +265,7 @@ export default function Dashboard() {
             {STEPS.map((s, i) => (
               <div className="hiw-card dark-card" key={i}>
                 <div className="hiw-num">{i + 1}</div>
+                <DenotationPicture name={s.pic} className="hiw-pic" />
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </div>
@@ -304,9 +296,9 @@ export default function Dashboard() {
               {categories.map((cat) => (
                 <div className="card cat-card" key={cat.id}>
                   <div className="cat-icon">
-                    {cat.icon
-                      ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-                      : <span className="cat-code-badge">{catCode(cat.name)}</span>}
+                    <div className="cat-photo-frame">
+                      <DenotationPicture category={cat.name} iconUrl={cat.icon} />
+                    </div>
                   </div>
                   <h3>{cat.name}</h3>
                   <p className="price">
@@ -344,6 +336,9 @@ export default function Dashboard() {
           <div className="blog-grid">
             {BLOGS.map((b, i) => (
               <article className={`blog-card blog-card--${b.variant}`} key={i}>
+                <div className="blog-cover-wrap">
+                  <DenotationPicture name={b.pic} />
+                </div>
                 <div className="blog-tag-row">
                   <span className="blog-tag">{b.tag}</span>
                 </div>
@@ -371,14 +366,15 @@ export default function Dashboard() {
           <h2 className="section-title light">Built on Trust</h2>
           <div className="trust-grid">
             {[
-              { title: 'Doorstep Pickup', desc: 'No trips to a scrap dealer. We come to you.' },
-              { title: 'On-Site Weighing', desc: 'Calibrated scales. Transparent measurement.' },
-              { title: 'Instant Credit', desc: 'Wallet credited the same day, every time.' },
-              { title: 'Verified Collectors', desc: 'KYC-verified, trained and rated collectors only.' },
-              { title: 'Fair Prices', desc: 'Transparent rates. No haggling, no surprises.' },
-              { title: 'Eco-Responsible', desc: 'All scrap is responsibly recycled or upcycled.' },
+              { pic: 'pickup', title: 'Doorstep Pickup', desc: 'No trips to a scrap dealer. We come to you.' },
+              { pic: 'weighing', title: 'On-Site Weighing', desc: 'Calibrated scales. Transparent measurement.' },
+              { pic: 'wallet', title: 'Instant Credit', desc: 'Wallet credited the same day, every time.' },
+              { pic: 'verified', title: 'Verified Collectors', desc: 'KYC-verified, trained and rated collectors only.' },
+              { pic: 'analytics', title: 'Fair Prices', desc: 'Transparent rates. No haggling, no surprises.' },
+              { pic: 'sustainability', title: 'Eco-Responsible', desc: 'All scrap is responsibly recycled or upcycled.' },
             ].map((t) => (
               <div className="trust-item-card" key={t.title}>
+                <DenotationPicture name={t.pic} className="trust-item-pic" />
                 <h4>{t.title}</h4>
                 <p>{t.desc}</p>
               </div>
@@ -410,12 +406,17 @@ export default function Dashboard() {
             <div className="footer-links-block">
               <h4>Contact Us</h4>
               <p className="footer-contact-line">
-                Email: <a href="mailto:saumyashukla788708@gmail.com">saumyashukla788708@gmail.com</a>
+                <DenotationPicture name="email" className="footer-contact-pic" />
+                <a href="mailto:saumyashukla788708@gmail.com">saumyashukla788708@gmail.com</a>
               </p>
               <p className="footer-contact-line">
-                Phone: <a href="tel:+916306503294">+91 63065 03294</a>
+                <DenotationPicture name="phone" className="footer-contact-pic" />
+                <a href="tel:+916306503294">+91 63065 03294</a>
               </p>
-              <p className="footer-contact-line">Mon–Sat, 8am – 8pm IST</p>
+              <p className="footer-contact-line">
+                <DenotationPicture name="clock" className="footer-contact-pic" />
+                <span>Mon–Sat, 8am – 8pm IST</span>
+              </p>
             </div>
           </div>
           <div className="footer-bottom">

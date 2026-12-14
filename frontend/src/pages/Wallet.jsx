@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBalance, getTransactions, requestWithdraw } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 
 export default function Wallet() {
@@ -52,8 +53,13 @@ export default function Wallet() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">Wallet</h2>
-      <p className="page-subtitle">Your earnings and payout ledger from scrap pickups.</p>
+      <div className="page-header-row">
+        <DenotationPicture name="wallet" className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">Wallet</h2>
+          <p className="page-subtitle">Your earnings and payout ledger from scrap pickups.</p>
+        </div>
+      </div>
 
       {/* Loading */}
       {loading && (
@@ -69,6 +75,7 @@ export default function Wallet() {
       {!loading && !error && (
         <>
           <div className="balance-card">
+            <DenotationPicture name="wallet" className="balance-pic" />
             <span>Available Balance</span>
             <h1>₹{parseFloat(balance || 0).toFixed(2)}</h1>
             <p style={{ opacity: 0.85, fontSize: '0.82rem', marginTop: '0.5rem' }}>
@@ -104,6 +111,7 @@ export default function Wallet() {
 
           {transactions.length === 0 ? (
             <div className="state-box" style={{ padding: '3rem 1rem' }}>
+              <DenotationPicture name="pricelist" className="state-pic" />
               <span>No transactions yet.</span>
               <p className="text-muted" style={{ fontSize: '0.85rem', margin: 0 }}>
                 Complete a scrap pickup to earn wallet credits.

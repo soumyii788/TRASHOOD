@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMaterialRates, getMe, getWasteAnalytics, updateMaterialRate } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 
 export default function Analytics() {
@@ -86,10 +87,15 @@ export default function Analytics() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">WasteIntel Analytics</h2>
-      <p className="page-subtitle">
-        Live database-backed waste intelligence, collection performance, and configurable material rates.
-      </p>
+      <div className="page-header-row">
+        <DenotationPicture name="analytics" className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">WasteIntel Analytics</h2>
+          <p className="page-subtitle">
+            Live database-backed waste intelligence, collection performance, and configurable material rates.
+          </p>
+        </div>
+      </div>
 
       {error && <div className="error-banner">{error}</div>}
 
@@ -103,24 +109,28 @@ export default function Analytics() {
 
           <div className="stats-grid">
             <div className="stat-card">
+              <DenotationPicture name="wasteintel" className="stat-pic" />
               <div>
                 <p className="stat-label">Waste Submissions</p>
                 <h3>{s.total_submissions ?? 0}</h3>
               </div>
             </div>
             <div className="stat-card">
+              <DenotationPicture name="weighing" className="stat-pic" />
               <div>
                 <p className="stat-label">Collected Weight</p>
                 <h3>{parseFloat(s.total_collected_weight_kg || 0).toFixed(2)} kg</h3>
               </div>
             </div>
             <div className="stat-card">
+              <DenotationPicture name="pickup" className="stat-pic" />
               <div>
                 <p className="stat-label">Pending / Completed</p>
                 <h3>{s.pending_pickups ?? 0} / {s.completed_pickups ?? 0}</h3>
               </div>
             </div>
             <div className="stat-card">
+              <DenotationPicture name="wallet" className="stat-pic" />
               <div>
                 <p className="stat-label">Recyclable Value</p>
                 <h3>₹{parseFloat(s.total_estimated_recyclable_value || 0).toFixed(2)}</h3>
@@ -146,7 +156,12 @@ export default function Analytics() {
               <tbody>
                 {analytics.waste_by_category.map((row) => (
                   <tr key={row.category}>
-                    <td style={{ textTransform: 'capitalize' }}><strong>{row.category}</strong></td>
+                    <td style={{ textTransform: 'capitalize' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                        <DenotationPicture category={row.category} className="inline-pic inline-pic--sm" />
+                        <strong>{row.category}</strong>
+                      </div>
+                    </td>
                     <td>{row.submission_count}</td>
                     <td>{row.submitted_quantity}</td>
                     <td>{row.collected_weight_kg} kg</td>
@@ -162,7 +177,10 @@ export default function Analytics() {
           {/* Recyclable Distribution + Household vs Business */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginTop: '1.75rem' }}>
             <div className="pickup-card">
-              <h3 className="section-heading" style={{ marginTop: 0 }}>Recyclable Distribution</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.65rem' }}>
+                <DenotationPicture name="sustainability" className="inline-pic" />
+                <h3 className="section-heading" style={{ margin: 0 }}>Recyclable Distribution</h3>
+              </div>
               <p>
                 <strong>Recyclable Materials:</strong>{' '}
                 {analytics.recyclable_distribution?.recyclable?.submission_count ?? 0} submissions (
@@ -176,7 +194,10 @@ export default function Analytics() {
             </div>
 
             <div className="pickup-card">
-              <h3 className="section-heading" style={{ marginTop: 0 }}>Household vs Business</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.65rem' }}>
+                <DenotationPicture name="business" className="inline-pic" />
+                <h3 className="section-heading" style={{ margin: 0 }}>Household vs Business</h3>
+              </div>
               {(analytics.participation_breakdown || []).map((p) => (
                 <p key={p.customer_type}>
                   <strong>{p.label}:</strong> {p.customer_count} accounts · {p.submissions_count} submissions ·{' '}
@@ -238,7 +259,12 @@ export default function Analytics() {
         <tbody>
           {rates.map((r) => (
             <tr key={r.id}>
-              <td><strong>{r.display_name}</strong></td>
+              <td>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <DenotationPicture category={r.display_name} className="inline-pic inline-pic--sm" />
+                  <strong>{r.display_name}</strong>
+                </div>
+              </td>
               <td>/{r.unit}</td>
               <td>{r.is_recyclable ? 'Yes' : 'No (Compost)'}</td>
               <td>

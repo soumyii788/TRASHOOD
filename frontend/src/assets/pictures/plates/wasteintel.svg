@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="wasteintel">
+  <defs>
+    <linearGradient id="bg-wasteintel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-wasteintel" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-wasteintel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-wasteintel)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-wasteintel)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-wasteintel)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 44V32h12M120 44V32h-12M40 76v12h12M120 76v12h-12"/>
+          <circle cx="80" cy="60" r="20" fill="rgba(20,184,166,0.12)"/>
+          <circle cx="80" cy="60" r="8"/>
+          <line x1="50" y1="60" x2="110" y2="60" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.8"/>
+          <circle cx="80" cy="60" r="2.5" fill="#5eead4" stroke="none"/>
+        </g>
+</svg>

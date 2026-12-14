@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="wallet">
+  <defs>
+    <linearGradient id="bg-wallet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-wallet" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-wallet" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-wallet)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-wallet)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-wallet)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="34" y="34" width="92" height="56" rx="9" fill="rgba(20,184,166,0.12)"/>
+          <path d="M34 48h92"/>
+          <path d="M96 60h30v16H96a8 8 0 0 1 0-16z" fill="rgba(94,234,212,0.16)"/>
+          <circle cx="104" cy="68" r="2.6" fill="#5eead4" stroke="none"/>
+          <path d="M46 64h26M46 74h18" stroke-width="1.8" opacity="0.8"/>
+        </g>
+</svg>

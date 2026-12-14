@@ -10,6 +10,15 @@
 }
 
 /* ---- Headings ---- */
+.page-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+.page-header-row .page-subtitle {
+  margin: 0;
+}
 .page-heading {
   margin: 0 0 0.25rem;
   font-size: 1.6rem;
@@ -19,6 +28,49 @@
   color: var(--text-secondary);
   margin: 0 0 2rem;
   font-size: 0.95rem;
+}
+
+/* ---- Serious Picture Denotations ---- */
+.denotation-pic {
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-tint-soft);
+}
+.page-header-pic {
+  width: 56px;
+  height: 44px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-pic {
+  width: 56px;
+  height: 44px;
+  border-radius: 10px;
+}
+.state-pic {
+  width: 96px;
+  height: 72px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.inline-pic {
+  width: 36px;
+  height: 28px;
+  border-radius: 7px;
+}
+.inline-pic--sm {
+  width: 28px;
+  height: 22px;
+  border-radius: 6px;
+}
+.balance-pic {
+  width: 64px;
+  height: 48px;
+  margin: 0 auto 0.65rem;
+  border-color: rgba(255, 255, 255, 0.22);
 }
 .section-heading {
   color: var(--brand-primary);
@@ -119,30 +171,40 @@
 .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .card h3 { margin: 0.5rem 0 0.25rem; font-size: 0.95rem; color: var(--text-h); }
 .cat-icon {
-  font-size: 1.5rem;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  margin-bottom: 0.5rem;
 }
-.cat-code-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+.cat-photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: 10px;
-  background: var(--surface-tint);
-  color: var(--brand-primary);
-  border: 1px solid var(--border-tint);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-tint-soft);
 }
-.cat-code-badge--sm {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  font-size: 0.72rem;
+.cat-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+  border-radius: 0;
+  transition: transform 0.25s ease;
+}
+.card:hover .cat-photo-frame img {
+  transform: scale(1.04);
+}
+.cat-thumb-img {
+  width: 48px;
+  height: 36px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  display: block;
+  margin: 0 auto;
 }
 .price {
   font-size: 1.25rem;
@@ -394,7 +456,7 @@
 }
 .price-table tr:hover td { background: var(--surface-table-hover); }
 
-.emoji-col { font-size: 1.5rem; text-align: center; vertical-align: middle; }
+.cat-thumb-col { width: 64px; text-align: center; vertical-align: middle; }
 .cat-name-col { white-space: nowrap; font-size: 0.9rem; color: var(--text-h); }
 .desc-col { color: var(--text-secondary); max-width: 220px; font-size: 0.82rem; line-height: 1.4; }
 .items-col { max-width: 260px; }

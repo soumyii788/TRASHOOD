@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img" aria-label="search-empty">
+  <defs>
+    <linearGradient id="bg-search-empty" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2220"/>
+      <stop offset="100%" stop-color="#063e36"/>
+    </linearGradient>
+    <radialGradient id="glow-search-empty" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal-search-empty" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2f8f5"/>
+      <stop offset="100%" stop-color="#8de4d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="120" rx="14" fill="url(#bg-search-empty)"/>
+  <rect width="160" height="120" rx="14" fill="url(#glow-search-empty)"/>
+  <rect x="4" y="4" width="152" height="112" rx="11" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  
+        <g fill="none" stroke="url(#metal-search-empty)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="72" cy="54" r="22" fill="rgba(20,184,166,0.12)"/>
+          <line x1="88" y1="70" x2="112" y2="94" stroke-width="3.2"/>
+          <line x1="62" y1="54" x2="82" y2="54" stroke-width="1.8" opacity="0.7"/>
+        </g>
+</svg>

@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sendOTP, verifyOTP, socialLogin, guestLogin } from '../api/services'
 import logoFull from '../assets/trashhood-logo.png'
-import heroBg from '../assets/hero.png'
-import heroBottle from '../assets/hero-bottle.jpg'
-import heroRecycle from '../assets/hero-recycle.jpg'
-import recycleBag from '../assets/recycle-bag.jpg'
+import DenotationPicture from '../components/DenotationPicture'
+import { PICTURES } from '../utils/pictures'
 import './Login.css'
 
 const TRASH_IMAGES = [
-  { src: heroBottle,  label: 'Bottles & Cans' },
-  { src: heroRecycle, label: 'Paper & Cardboard' },
-  { src: recycleBag,  label: 'Plastic Packaging' },
-  { src: heroBg,      label: 'E-Waste & Metals' },
+  { src: PICTURES.plastic.src, label: 'Plastic Containers' },
+  { src: PICTURES.paper.src,   label: 'Paper & Newspapers' },
+  { src: PICTURES.metal.src,   label: 'Ferrous & Aluminium' },
+  { src: PICTURES.copper.src,  label: 'Copper & Wiring' },
+  { src: PICTURES.glass.src,   label: 'Sorted Glass' },
+  { src: PICTURES.ewaste.src,  label: 'E-Waste Recovery' },
 ]
 
 const PLACEHOLDER_CLIENT_IDS = new Set([
@@ -260,9 +260,18 @@ export default function Login() {
           </div>
 
           <ul className="login-bullets">
-            <li>Free doorstep scrap pickup</li>
-            <li>Instant digital wallet payout</li>
-            <li>Transparent weighing &amp; rates</li>
+            <li>
+              <DenotationPicture name="pickup" className="login-bullet-pic" />
+              <span>Free doorstep scrap pickup</span>
+            </li>
+            <li>
+              <DenotationPicture name="wallet" className="login-bullet-pic" />
+              <span>Instant digital wallet payout</span>
+            </li>
+            <li>
+              <DenotationPicture name="weighing" className="login-bullet-pic" />
+              <span>Transparent weighing &amp; rates</span>
+            </li>
           </ul>
         </div>
       </div>

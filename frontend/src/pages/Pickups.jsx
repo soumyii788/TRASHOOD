@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getPickupHistory } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 
 const STATUS_COLOR = {
@@ -38,10 +39,13 @@ export default function Pickups() {
 
   return (
     <div className="page">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div>
-          <h2 className="page-heading">My Pickups</h2>
-          <p className="page-subtitle" style={{ margin: 0 }}>Track all your scrap collection requests.</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div className="page-header-row" style={{ marginBottom: 0 }}>
+          <DenotationPicture name="pickup" className="page-header-pic" />
+          <div>
+            <h2 className="page-heading">My Pickups</h2>
+            <p className="page-subtitle" style={{ margin: 0 }}>Track all your scrap collection requests.</p>
+          </div>
         </div>
         <button type="button" className="schedule-cta-btn" onClick={() => navigate('/')}>
           + Schedule Pickup
@@ -62,6 +66,7 @@ export default function Pickups() {
       {/* Empty */}
       {!loading && !error && pickups.length === 0 && (
         <div className="state-box">
+          <DenotationPicture name="pickup" className="state-pic" />
           <span>No pickups yet.</span>
           <p className="text-muted" style={{ fontSize: '0.88rem', margin: 0 }}>
             Schedule your first pickup from the dashboard.
@@ -78,7 +83,10 @@ export default function Pickups() {
           {pickups.map((p) => (
             <div className="pickup-card" key={p.id}>
               <div className="pickup-header">
-                <span className="pickup-id">#{String(p.id).slice(0, 8).toUpperCase()}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <DenotationPicture name="pickup" className="inline-pic inline-pic--sm" />
+                  <span className="pickup-id">#{String(p.id).slice(0, 8).toUpperCase()}</span>
+                </div>
                 <span className="pickup-status" style={{ background: STATUS_COLOR[p.status] || '#475569' }}>
                   {STATUS_LABEL[p.status] || p.status}
                 </span>

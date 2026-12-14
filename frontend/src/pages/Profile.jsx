@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getProfile, updateProfile, getAddresses, addAddress } from '../api/services'
+import DenotationPicture from '../components/DenotationPicture'
+import { getAddressPicture } from '../utils/pictures'
 import './Page.css'
 import './Profile.css'
 
 const LABEL_OPTIONS = [
-  { value: 'HOME', hint: 'House / flat' },
-  { value: 'OFFICE', hint: 'Workplace' },
-  { value: 'OTHER', hint: 'Anywhere else' },
+  { value: 'HOME', pic: 'household', hint: 'House / flat' },
+  { value: 'OFFICE', pic: 'business', hint: 'Workplace' },
+  { value: 'OTHER', pic: 'location', hint: 'Anywhere else' },
 ]
 
 const EMPTY_FORM = {
@@ -147,11 +149,16 @@ export default function Profile() {
 
   return (
     <div className="page">
-      <h2 className="page-heading">Profile &amp; Addresses</h2>
-      <p className="page-subtitle">
-        Manage your details and saved pickup locations. Address geolocation helps our
-        collector reach you faster.
-      </p>
+      <div className="page-header-row">
+        <DenotationPicture name={customerType === 'BUSINESS' ? 'business' : 'household'} className="page-header-pic" />
+        <div>
+          <h2 className="page-heading">Profile &amp; Addresses</h2>
+          <p className="page-subtitle">
+            Manage your details and saved pickup locations. Address geolocation helps our
+            collector reach you faster.
+          </p>
+        </div>
+      </div>
 
       {error && <div className="error-banner">{error}</div>}
 
@@ -241,22 +248,29 @@ export default function Profile() {
 
           {addresses.length === 0 && !showForm && (
             <div className="addr-empty">
+              <DenotationPicture name="location" className="state-pic" />
               <p>No saved addresses yet. Add one so you can schedule pickups.</p>
             </div>
           )}
 
           <div className="address-list">
-            {addresses.map((a) => (
-              <article className="address-item" key={a.id}>
-                <div className="address-label">
-                  <span>{a.label}</span>
-                  {a.is_default && <span className="default-star">Default</span>}
-                </div>
-                <p className="address-line">{a.address_line1}</p>
-                <p className="address-region">{a.city}, {a.state} — {a.zip_code}</p>
-                <p className="address-coords">{a.lat}, {a.long}</p>
-              </article>
-            ))}
+            {addresses.map((a) => {
+              const addrPic = getAddressPicture(a.label)
+              return (
+                <article className="address-item" key={a.id}>
+                  <div className="address-label">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <img src={addrPic.src} alt="" aria-hidden="true" className="denotation-pic inline-pic inline-pic--sm" />
+                      <span>{a.label}</span>
+                    </span>
+                    {a.is_default && <span className="default-star">Default</span>}
+                  </div>
+                  <p className="address-line">{a.address_line1}</p>
+                  <p className="address-region">{a.city}, {a.state} — {a.zip_code}</p>
+                  <p className="address-coords">{a.lat}, {a.long}</p>
+                </article>
+              )
+            })}
           </div>
 
           {showForm && (
@@ -271,6 +285,7 @@ export default function Profile() {
                       className={`label-chip${form.label === l.value ? ' active' : ''}`}
                       onClick={() => setField('label', l.value)}
                     >
+                      <DenotationPicture name={l.pic} className="label-chip-pic" />
                       {l.value}
                       <small>{l.hint}</small>
                     </button>
