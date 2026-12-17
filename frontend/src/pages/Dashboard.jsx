@@ -180,8 +180,26 @@ export default function Dashboard() {
       <section className="hero" style={{ backgroundImage: `url(${heroImg})` }}>
         <div className="hero-overlay" />
         <div className="hero-inner">
-          <span className="hero-badge">Scrap Collection &amp; Recycling Platform</span>
-          <h1 className="hero-title">
+          <span
+            className="hero-badge"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              width: 'fit-content',
+              padding: '0.55rem 0.85rem',
+              border: '1px solid rgba(255, 255, 255, 0.35)',
+              borderRadius: '0.75rem',
+              background: 'rgba(255, 255, 255, 0.14)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+            }}
+          >
+            Scrap Collection &amp; Recycling Platform
+          </span>
+          <h1
+            className="hero-title"
+            style={{ fontSize: 'clamp(2.25rem, 5vw, 4.25rem)', lineHeight: 0.98 }}
+          >
             Trade.<br />
             <span className="hero-line2">Transform.</span><br />
             <span className="hero-accent">Renew.</span>
