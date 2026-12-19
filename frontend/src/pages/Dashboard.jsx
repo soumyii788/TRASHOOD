@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   getProfile, getBalance, getPickupHistory,
-  getCategories, getPublicCategories, requestPickup, getAddresses,
+  getCategories, requestPickup, getAddresses,
 } from '../api/services'
 import heroImg from '../assets/hero-bottle.jpg'
 import logoIcon from '../assets/trashhood-icon.png'
 import recycleBagImg from '../assets/recycle-bag.jpg'
-import DenotationPicture from '../components/DenotationPicture'
 import './Page.css'
 import './Dashboard.css'
 
@@ -19,39 +18,55 @@ function getMinPickupStr() {
   return d.toISOString().slice(0, 16)
 }
 
+function catEmoji(name) {
+  const n = name.toLowerCase()
+  if (n.includes('iron') || n.includes('steel')) return '🔩'
+  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
+  if (n.includes('plastic')) return '🧴'
+  if (n.includes('copper')) return '🟤'
+  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
+  if (n.includes('e-waste') || n.includes('electron')) return '💻'
+  if (n.includes('glass')) return '🫙'
+  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
+  return '♻️'
+}
+
 // ── How It Works steps ──
 const STEPS = [
-  { pic: 'catalog', title: 'Select Your Scrap', desc: 'Browse categories and estimate the weight of items you want to sell.' },
-  { pic: 'schedule', title: 'Schedule a Pickup', desc: 'Pick a date and time. Our collector comes to your doorstep for free.' },
-  { pic: 'weighing', title: 'We Weigh & Verify', desc: 'Your scrap is weighed on-site with a calibrated scale. No guesswork.' },
-  { pic: 'wallet', title: 'Instant Wallet Credit', desc: 'Earnings hit your wallet the moment the pickup is marked complete.' },
+  { icon: '📦', title: 'Select Your Scrap', desc: 'Browse categories and estimate the weight of items you want to sell.' },
+  { icon: '📅', title: 'Schedule a Pickup', desc: 'Pick a date and time. Our collector comes to your doorstep for free.' },
+  { icon: '⚖️', title: 'We Weigh & Verify', desc: 'Your scrap is weighed on-site with a calibrated scale. No guesswork.' },
+  { icon: '💰', title: 'Instant Wallet Credit', desc: 'Earnings hit your wallet the moment the pickup is marked complete.' },
 ]
 
-// ── Knowledge hub articles ──
+// ── Blog posts (static, honest content) ──
 const BLOGS = [
   {
-    pic: 'mixed',
+    emoji: '♻️',
     tag: 'Recycling Tips',
     title: 'How to Sort Your Scrap at Home',
     excerpt: 'Separating metals, paper and plastic before pickup increases your payout and speeds up the collection. Here\'s a simple room-by-room guide.',
     readTime: '3 min read',
-    variant: 'emerald',
+    color: '#e8f5e9',
+    accent: '#2d6a4f',
   },
   {
-    pic: 'copper',
-    tag: 'Material Guide',
+    emoji: '💡',
+    tag: 'Did You Know?',
     title: 'Copper Is the Most Valuable Common Scrap Metal',
-    excerpt: 'Copper wire and motor windings from old appliances often yield the highest per-kilo scrap value. Learn which household items contain recoverable copper.',
+    excerpt: 'At ₹480/kg, even a small coil of copper wire from an old appliance can earn you a meaningful payout. Learn which household items hide the most copper.',
     readTime: '4 min read',
-    variant: 'amber',
+    color: '#fff8e1',
+    accent: '#b45309',
   },
   {
-    pic: 'ewaste',
+    emoji: '🌱',
     tag: 'Sustainability',
     title: 'Why Recycling Your E-Waste Matters',
     excerpt: 'A single smartphone contains gold, silver and rare earth metals. Disposing electronics responsibly prevents toxic leaching and recovers valuable materials.',
     readTime: '5 min read',
-    variant: 'cyan',
+    color: '#e3f2fd',
+    accent: '#1565c0',
   },
 ]
 
@@ -82,16 +97,16 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="modal-close" aria-label="Close modal" onClick={onClose}>×</button>
-        <DenotationPicture name="schedule" className="modal-pic" />
+        <button className="modal-close" onClick={onClose}>✕</button>
+        <div className="modal-icon">📅</div>
         <h2>Schedule a Free Pickup</h2>
         <p className="modal-subtitle">We'll send a verified collector to your door.</p>
         <form onSubmit={handleSubmit} className="pickup-form">
           {addresses.length === 0 ? (
             <div className="error-banner">
               No saved address found. Add one to your profile first.
-              <button type="button" className="btn-add-addr" onClick={() => navigate('/profile')}>
-                + Add address
+              <button className="btn-add-addr" onClick={() => navigate('/profile')}>
+                ➕ Add address
               </button>
             </div>
           ) : (
@@ -110,13 +125,13 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
               onChange={(e) => setDateTime(e.target.value)} required />
           </div>
           <div className="form-group">
-            <label>Notes <span className="label-note">(optional)</span></label>
+            <label>Notes <span style={{ fontWeight: 400, color: '#aaa' }}>(optional)</span></label>
             <textarea rows={2} placeholder="e.g. 3 bags of newspaper, old iron rod"
               value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
           {error && <div className="error-banner">{error}</div>}
           <button type="submit" className="modal-submit-btn" disabled={loading || addresses.length === 0}>
-            {loading ? 'Scheduling…' : 'Confirm Pickup'}
+            {loading ? '⏳ Scheduling…' : '✅ Confirm Pickup'}
           </button>
         </form>
       </div>
@@ -125,7 +140,7 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
 }
 
 // ── Wave Divider ──
-function WaveDivider({ flip = false, topColor = 'var(--bg)', bottomColor = 'var(--bg-subtle)' }) {
+function WaveDivider({ flip = false, topColor = '#fff', bottomColor = '#f0faf4' }) {
   return (
     <div className="wave-divider" style={{ background: bottomColor, transform: flip ? 'scaleX(-1)' : 'none' }}>
       <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -140,34 +155,23 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
   const [balance, setBalance] = useState(0)
-  const [pendingBalance, setPendingBalance] = useState(0)
   const [pickupCount, setPickupCount] = useState(0)
   const [categories, setCategories] = useState([])
   const [addresses, setAddresses] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
 
-  const isGuest = localStorage.getItem('guest_mode') === 'true'
-  const hasToken = Boolean(localStorage.getItem('access_token'))
-
   useEffect(() => {
-    if (!hasToken && isGuest) {
-      getPublicCategories().then(({ data }) => setCategories((data.results || data).slice(0, 6))).catch(() => {})
-      return
-    }
     getProfile().then(({ data }) => setProfile(data)).catch(() => {})
-    getBalance().then(({ data }) => {
-      setBalance(data.balance)
-      setPendingBalance(data.pending || 0)
-    }).catch(() => {})
+    getBalance().then(({ data }) => setBalance(data.balance)).catch(() => {})
     getPickupHistory().then(({ data }) => setPickupCount((data.results || data).length)).catch(() => {})
     getCategories().then(({ data }) => setCategories((data.results || data).slice(0, 6))).catch(() => {})
     getAddresses().then(({ data }) => setAddresses(data.results || data)).catch(() => {})
-  }, [hasToken, isGuest])
+  }, [])
 
   const handleSuccess = () => {
     setShowModal(false)
-    setSuccessMsg('Pickup scheduled. Track it under My Pickups.')
+    setSuccessMsg('🎉 Pickup scheduled! Track it under "My Pickups".')
     setPickupCount((c) => c + 1)
   }
 
@@ -194,7 +198,7 @@ export default function Dashboard() {
               WebkitBackdropFilter: 'blur(8px)',
             }}
           >
-            Scrap Collection &amp; Recycling Platform
+            ♻️ India's Trusted Scrap Collecting Platform
           </span>
           <h1
             className="hero-title"
@@ -204,16 +208,16 @@ export default function Dashboard() {
             <span className="hero-line2">Transform.</span><br />
             <span className="hero-accent">Renew.</span>
           </h1>
-          <p className="hero-sub">
+          <p className="hero-sub" style={{ fontFamily: 'Georgia, serif' }}>
             Schedule a <strong>free doorstep pickup</strong>. We weigh your scrap on-site
             and credit your wallet <strong>instantly</strong>.
           </p>
           <div className="hero-actions">
-            <button type="button" className="btn-hero-primary" onClick={() => setShowModal(true)}>
-              Schedule Free Pickup
+            <button className="btn-hero-primary" onClick={() => setShowModal(true)}>
+              📅 Schedule Free Pickup
             </button>
-            <button type="button" className="btn-hero-secondary" onClick={() => navigate('/prices')}>
-              View Price List
+            <button className="btn-hero-secondary" onClick={() => navigate('/prices')}>
+              💰 View Price List
             </button>
           </div>
           {successMsg && <div className="success-banner">{successMsg}</div>}
@@ -221,7 +225,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: hero → stats */}
-      <WaveDivider topColor="var(--hero-wave-top)" bottomColor="var(--bg-subtle)" />
+      <WaveDivider topColor="#0d2b17" bottomColor="#f7fbf8" />
 
       {/* ══════════════════════════════════
            SECTION 2 — STATS + QUICK ACTIONS
@@ -230,17 +234,17 @@ export default function Dashboard() {
         <div className="page" style={{ paddingTop: '1rem', paddingBottom: '3rem' }}>
           <p className="section-eyebrow">Your Dashboard</p>
           <h2 className="section-title">
-            Welcome back{profile?.first_name ? `, ${profile.first_name}` : ''}
+            Welcome back{profile?.first_name ? `, ${profile.first_name}` : ''}! 👋
           </h2>
           <div className="stats-grid" style={{ marginTop: '1.5rem' }}>
             {[
-              { pic: 'wallet', label: 'Wallet Balance', value: `₹${parseFloat(balance || 0).toFixed(2)}` },
-              { pic: 'pickup', label: 'Total Pickups', value: pickupCount },
-              { pic: 'verified', label: 'Account Status', value: isGuest ? 'Guest' : 'Active' },
-              { pic: 'analytics', label: 'Pending Withdrawals', value: `₹${parseFloat(pendingBalance || 0).toFixed(2)}` },
+              { icon: '💰', label: 'Wallet Balance', value: `₹${parseFloat(balance || 0).toFixed(2)}` },
+              { icon: '🚚', label: 'Total Pickups', value: pickupCount },
+              { icon: '✅', label: 'Account Status', value: 'Active' },
+              { icon: '🎁', label: 'Referral Bonus', value: '₹0.00' },
             ].map((s) => (
               <div className="stat-card" key={s.label}>
-                <DenotationPicture name={s.pic} className="stat-pic" />
+                <span className="stat-icon">{s.icon}</span>
                 <div>
                   <p className="stat-label">{s.label}</p>
                   <h3>{s.value}</h3>
@@ -251,16 +255,14 @@ export default function Dashboard() {
 
           <div className="quick-actions" style={{ marginTop: '1.75rem' }}>
             {[
-              { pic: 'schedule', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
-              { pic: 'wasteintel', label: 'WasteIntel AI', action: () => navigate('/waste-intel') },
-              { pic: 'catalog', label: 'Browse Catalog', action: () => navigate('/catalog') },
-              { pic: 'pickup', label: 'Track Pickups', action: () => navigate('/pickups') },
-              { pic: 'analytics', label: 'Analytics', action: () => navigate('/analytics') },
-              { pic: 'wallet', label: 'My Wallet', action: () => navigate('/wallet') },
-              { pic: 'pricelist', label: 'Price List', action: () => navigate('/prices') },
+              { icon: '📅', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
+              { icon: '📦', label: 'Browse Catalog', action: () => navigate('/catalog') },
+              { icon: '🚚', label: 'Track Pickups', action: () => navigate('/pickups') },
+              { icon: '💰', label: 'My Wallet', action: () => navigate('/wallet') },
+              { icon: '💎', label: 'Price List', action: () => navigate('/prices') },
             ].map((q) => (
-              <button type="button" key={q.label} className={`quick-btn${q.primary ? ' primary' : ''}`} onClick={q.action}>
-                <DenotationPicture name={q.pic} className="qb-pic" />
+              <button key={q.label} className={`quick-btn${q.primary ? ' primary' : ''}`} onClick={q.action}>
+                <span className="qb-icon">{q.icon}</span>
                 <span>{q.label}</span>
               </button>
             ))}
@@ -269,7 +271,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: stats → how it works */}
-      <WaveDivider topColor="var(--bg-subtle)" bottomColor="var(--section-dark-bg)" />
+      <WaveDivider topColor="#f7fbf8" bottomColor="#1a472a" />
 
       {/* ══════════════════════════════════
            SECTION 3 — HOW IT WORKS
@@ -283,7 +285,7 @@ export default function Dashboard() {
             {STEPS.map((s, i) => (
               <div className="hiw-card dark-card" key={i}>
                 <div className="hiw-num">{i + 1}</div>
-                <DenotationPicture name={s.pic} className="hiw-pic" />
+                <div className="hiw-icon">{s.icon}</div>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </div>
@@ -293,7 +295,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: dark → white */}
-      <WaveDivider topColor="var(--section-dark-bg)" bottomColor="var(--bg)" />
+      <WaveDivider topColor="#1a472a" bottomColor="#fff" />
 
       {/* ══════════════════════════════════
            SECTION 4 — CATEGORY PREVIEWS
@@ -305,8 +307,9 @@ export default function Dashboard() {
             <div className="section-header">
               <div>
                 <h2 className="section-title">Popular Categories</h2>
+                <p className="section-sub">Indicative prices — confirmed on-site after weighing</p>
               </div>
-              <button type="button" className="btn-link" onClick={() => navigate('/prices')}>
+              <button className="btn-link" onClick={() => navigate('/prices')}>
                 Full price list →
               </button>
             </div>
@@ -314,15 +317,16 @@ export default function Dashboard() {
               {categories.map((cat) => (
                 <div className="card cat-card" key={cat.id}>
                   <div className="cat-icon">
-                    <div className="cat-photo-frame">
-                      <DenotationPicture category={cat.name} iconUrl={cat.icon} />
-                    </div>
+                    {cat.icon
+                      ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                      : catEmoji(cat.name)}
                   </div>
                   <h3>{cat.name}</h3>
                   <p className="price">
                     ₹{parseFloat(cat.base_price_per_kg).toFixed(0)}
                     <span>/{cat.unit || 'kg'}</span>
                   </p>
+                  <p className="price-estimate-tag">est. price</p>
                 </div>
               ))}
             </div>
@@ -337,7 +341,7 @@ export default function Dashboard() {
           <p className="breaker-tagline">
             "Every kg of scrap you sell <strong>saves energy</strong>, reduces landfill, and puts <strong>money in your pocket</strong>."
           </p>
-          <button type="button" className="btn-hero-primary" onClick={() => setShowModal(true)}>
+          <button className="btn-hero-primary" onClick={() => setShowModal(true)}>
             Start Recycling Today
           </button>
         </div>
@@ -353,18 +357,16 @@ export default function Dashboard() {
           <p className="section-sub">Tips, facts and sustainability stories from the Trashhood team</p>
           <div className="blog-grid">
             {BLOGS.map((b, i) => (
-              <article className={`blog-card blog-card--${b.variant}`} key={i}>
-                <div className="blog-cover-wrap">
-                  <DenotationPicture name={b.pic} />
-                </div>
+              <article className="blog-card" key={i} style={{ '--card-accent': b.accent, '--card-bg': b.color }}>
                 <div className="blog-tag-row">
-                  <span className="blog-tag">{b.tag}</span>
+                  <span className="blog-emoji">{b.emoji}</span>
+                  <span className="blog-tag" style={{ background: b.color, color: b.accent }}>{b.tag}</span>
                 </div>
                 <h3 className="blog-title">{b.title}</h3>
                 <p className="blog-excerpt">{b.excerpt}</p>
                 <div className="blog-footer">
-                  <span className="blog-read-time">{b.readTime}</span>
-                  <button type="button" className="blog-read-btn" onClick={() => navigate('/catalog')}>View catalog →</button>
+                  <span className="blog-read-time">⏱ {b.readTime}</span>
+                  <button className="blog-read-btn" style={{ color: b.accent }}>Read more →</button>
                 </div>
               </article>
             ))}
@@ -373,7 +375,7 @@ export default function Dashboard() {
       </section>
 
       {/* Wave break: blogs → trust */}
-      <WaveDivider topColor="var(--bg-blogs)" bottomColor="var(--section-dark-bg)" />
+      <WaveDivider topColor="#f8fdf9" bottomColor="#1a472a" />
 
       {/* ══════════════════════════════════
            SECTION 6 — TRUST INDICATORS
@@ -384,15 +386,15 @@ export default function Dashboard() {
           <h2 className="section-title light">Built on Trust</h2>
           <div className="trust-grid">
             {[
-              { pic: 'pickup', title: 'Doorstep Pickup', desc: 'No trips to a scrap dealer. We come to you.' },
-              { pic: 'weighing', title: 'On-Site Weighing', desc: 'Calibrated scales. Transparent measurement.' },
-              { pic: 'wallet', title: 'Instant Credit', desc: 'Wallet credited the same day, every time.' },
-              { pic: 'verified', title: 'Verified Collectors', desc: 'KYC-verified, trained and rated collectors only.' },
-              { pic: 'analytics', title: 'Fair Prices', desc: 'Transparent rates. No haggling, no surprises.' },
-              { pic: 'sustainability', title: 'Eco-Responsible', desc: 'All scrap is responsibly recycled or upcycled.' },
+              { icon: '🏠', title: 'Doorstep Pickup', desc: 'No trips to a scrap dealer. We come to you.' },
+              { icon: '⚖️', title: 'On-Site Weighing', desc: 'Calibrated scales. Transparent measurement.' },
+              { icon: '💸', title: 'Instant Credit', desc: 'Wallet credited the same day, every time.' },
+              { icon: '🔒', title: 'Verified Collectors', desc: 'KYC-verified, trained and rated collectors only.' },
+              { icon: '📊', title: 'Fair Prices', desc: 'Admin-set rates. No haggling, no surprises.' },
+              { icon: '🌍', title: 'Eco-Responsible', desc: 'All scrap is responsibly recycled or upcycled.' },
             ].map((t) => (
               <div className="trust-item-card" key={t.title}>
-                <DenotationPicture name={t.pic} className="trust-item-pic" />
+                <span className="trust-item-icon">{t.icon}</span>
                 <h4>{t.title}</h4>
                 <p>{t.desc}</p>
               </div>
@@ -413,32 +415,33 @@ export default function Dashboard() {
                 <span>trash<span className="brand-hood">hood</span></span>
               </div>
               <p className="footer-tagline">Responsible recycling, rewarding you.</p>
+              <div className="footer-social">
+                <span title="Facebook">📘</span>
+                <span title="Instagram">📸</span>
+                <span title="Twitter/X">🐦</span>
+              </div>
             </div>
             <div className="footer-links-block">
               <h4>Navigate</h4>
-              <button type="button" className="footer-link" onClick={() => navigate('/catalog')}>Catalog</button>
-              <button type="button" className="footer-link" onClick={() => navigate('/prices')}>Price List</button>
-              <button type="button" className="footer-link" onClick={() => navigate('/pickups')}>My Pickups</button>
-              <button type="button" className="footer-link" onClick={() => navigate('/wallet')}>Wallet</button>
+              <button className="footer-link" onClick={() => navigate('/catalog')}>Catalog</button>
+              <button className="footer-link" onClick={() => navigate('/prices')}>Price List</button>
+              <button className="footer-link" onClick={() => navigate('/pickups')}>My Pickups</button>
+              <button className="footer-link" onClick={() => navigate('/wallet')}>Wallet</button>
             </div>
             <div className="footer-links-block">
               <h4>Contact Us</h4>
               <p className="footer-contact-line">
-                <DenotationPicture name="email" className="footer-contact-pic" />
-                <a href="mailto:saumyashukla788708@gmail.com">saumyashukla788708@gmail.com</a>
+                ✉️ <a href="mailto:saumyashukla788708@gmail.com">saumyashukla788708@gmail.com</a>
               </p>
               <p className="footer-contact-line">
-                <DenotationPicture name="phone" className="footer-contact-pic" />
-                <a href="tel:+916306503294">+91 63065 03294</a>
+                📞 <a href="tel:+916306503294">+91 63065 03294</a>
               </p>
-              <p className="footer-contact-line">
-                <DenotationPicture name="clock" className="footer-contact-pic" />
-                <span>Mon–Sat, 8am – 8pm IST</span>
-              </p>
+              <p className="footer-contact-line">🕘 Mon–Sat, 8am – 8pm IST</p>
             </div>
           </div>
           <div className="footer-bottom">
             <p>© {CURRENT_YEAR} Trashhood. All rights reserved.</p>
+            <p className="footer-disclaimer">All prices shown are indicative estimates. Actual payout confirmed on-site.</p>
           </div>
         </div>
       </footer>
