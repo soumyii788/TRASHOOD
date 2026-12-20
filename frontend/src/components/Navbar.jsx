@@ -7,6 +7,7 @@ const CUSTOMER_NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/waste-intel', label: 'WasteIntel AI' },
   { to: '/catalog', label: 'Catalog' },
+  { to: '/cart', label: 'Cart' },
   { to: '/pickups', label: 'My Pickups' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/wallet', label: 'Wallet' },

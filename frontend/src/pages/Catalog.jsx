@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { getCategories, getPublicCategories } from '../api/services'
 import DenotationPicture from '../components/DenotationPicture'
+import { addToCart } from '../utils/cart'
 import './Page.css'
 
 export default function Catalog() {
@@ -9,6 +10,7 @@ export default function Catalog() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [expandedId, setExpandedId] = useState(null)
+  const [cartMessage, setCartMessage] = useState('')
 
   useEffect(() => {
     const fetchCategories =
@@ -32,6 +34,18 @@ export default function Catalog() {
     )
   }, [categories, search])
 
+  const handleAddToCart = (category) => {
+    try {
+      addToCart(category)
+      setCartMessage({ type: 'success', text: `${category.name} added to your cart.` })
+    } catch (err) {
+      setCartMessage({
+        type: 'error',
+        text: err.message || 'Could not add this category to your cart.',
+      })
+    }
+  }
+
   return (
     <div className="page">
       <div className="page-header-row">
@@ -53,6 +67,15 @@ export default function Catalog() {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+
+      {cartMessage && (
+        <p
+          className={`cart-message ${cartMessage.type}`}
+          role={cartMessage.type === 'error' ? 'alert' : 'status'}
+        >
+          {cartMessage.text}
+        </p>
+      )}
 
       {/* Loading */}
       {loading && (
@@ -80,14 +103,9 @@ export default function Catalog() {
           {filtered.map((cat) => {
             const isExpanded = expandedId === cat.id
             return (
-              <div
+              <article
                 className={`card catalog-card${isExpanded ? ' expanded' : ''}`}
                 key={cat.id}
-                onClick={() => setExpandedId(isExpanded ? null : cat.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setExpandedId(isExpanded ? null : cat.id)}
-                aria-expanded={isExpanded}
               >
                 <div className="cat-icon">
                   <div className="cat-photo-frame">
@@ -115,8 +133,22 @@ export default function Catalog() {
                   </div>
                 )}
 
-                <p className="expand-hint">{isExpanded ? 'Hide accepted items' : 'View accepted items'}</p>
-              </div>
+                <button
+                  type="button"
+                  className="expand-hint"
+                  onClick={() => setExpandedId(isExpanded ? null : cat.id)}
+                  aria-expanded={isExpanded}
+                >
+                  {isExpanded ? 'Hide accepted items' : 'View accepted items'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-add-to-cart"
+                  onClick={() => handleAddToCart(cat)}
+                >
+                  Add to Cart
+                </button>
+              </article>
             )
           })}
         </div>

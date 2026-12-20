@@ -11,6 +11,7 @@ import Profile from './pages/Profile'
 import WasteIntel from './pages/WasteIntel'
 import CollectorPortal from './pages/CollectorPortal'
 import Analytics from './pages/Analytics'
+import Cart from './pages/Cart'
 import Navbar from './components/Navbar'
 
 function PrivateLayout() {
@@ -64,6 +65,7 @@ function PrivateLayout() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/waste-intel" element={<WasteIntel />} />
           <Route path="/catalog" element={<Catalog />} />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/pickups" element={<Pickups />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/wallet" element={<Wallet />} />
