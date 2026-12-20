@@ -243,6 +243,8 @@
 .quick-btn:hover { border-color: var(--border-accent); background: var(--surface-tint-soft); color: var(--brand-primary); transform: translateY(-2px); }
 .quick-btn.primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--btn-primary-bg); }
 .quick-btn.primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-text); }
+.quick-btn.cart { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--btn-primary-bg); }
+.quick-btn.cart:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); color: var(--btn-primary-text); }
 .qb-pic {
   width: 48px;
   height: 36px;

@@ -257,11 +257,16 @@ export default function Dashboard() {
             {[
               { icon: '📅', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
               { icon: '📦', label: 'Browse Catalog', action: () => navigate('/catalog') },
+              { icon: '🛒', label: 'My Cart', cart: true, action: () => navigate('/cart') },
               { icon: '🚚', label: 'Track Pickups', action: () => navigate('/pickups') },
               { icon: '💰', label: 'My Wallet', action: () => navigate('/wallet') },
               { icon: '💎', label: 'Price List', action: () => navigate('/prices') },
             ].map((q) => (
-              <button key={q.label} className={`quick-btn${q.primary ? ' primary' : ''}`} onClick={q.action}>
+              <button
+                key={q.label}
+                className={`quick-btn${q.primary ? ' primary' : ''}${q.cart ? ' cart' : ''}`}
+                onClick={q.action}
+              >
                 <span className="qb-icon">{q.icon}</span>
                 <span>{q.label}</span>
               </button>
