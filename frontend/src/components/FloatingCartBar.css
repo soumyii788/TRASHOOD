@@ -1,0 +1,81 @@
+.floating-cart-wrap {
+  position: fixed;
+  bottom: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 2rem));
+  z-index: 300;
+  pointer-events: none;
+}
+
+.floating-cart-bar {
+  pointer-events: auto;
+  background: #1a472a;
+  color: #ffffff;
+  border: 1px solid rgba(149, 213, 178, 0.35);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 12px 32px rgba(10, 30, 15, 0.35);
+}
+
+.floating-cart-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.floating-cart-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.floating-cart-title {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.floating-cart-total {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #b7e4c7;
+}
+
+.floating-cart-btn {
+  background: #52b788;
+  color: #0d1f12;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.12s;
+}
+
+.floating-cart-btn:hover {
+  background: #74c69d;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 520px) {
+  .floating-cart-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .floating-cart-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

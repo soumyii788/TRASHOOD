@@ -1,22 +1,23 @@
 import { useEffect, useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { getCategories } from '../api/services'
+import QuantityStepper from '../components/QuantityStepper'
+import { useCart } from '../context/cartState'
+import { catEmoji, formatMoney } from '../utils/scrapUtils'
 import './Page.css'
 
-function catEmoji(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return '🔩'
-  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
-  if (n.includes('plastic')) return '🧴'
-  if (n.includes('copper')) return '🟤'
-  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
-  if (n.includes('e-waste') || n.includes('electron')) return '💻'
-  if (n.includes('glass')) return '🫙'
-  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
-  if (n.includes('wood')) return '🪵'
-  return '♻️'
-}
-
 export default function Catalog() {
+  const navigate = useNavigate()
+  const {
+    itemCount,
+    totalCost,
+    getItemQuantity,
+    incrementItem,
+    decrementItem,
+    setItemQuantity,
+    syncCategories,
+  } = useCart()
+
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -25,10 +26,14 @@ export default function Catalog() {
 
   useEffect(() => {
     getCategories()
-      .then(({ data }) => setCategories(data.results || data))
+      .then(({ data }) => {
+        const list = data.results || data
+        setCategories(list)
+        syncCategories(list)
+      })
       .catch(() => setError('Failed to load catalog. Please try again.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [syncCategories])
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim()
@@ -42,22 +47,31 @@ export default function Catalog() {
   }, [categories, search])
 
   return (
-    <div className="page">
-      <h2 className="page-heading">📦 Scrap Catalog</h2>
-      <p className="page-subtitle">
-        Browse all accepted scrap categories. Prices shown are <em>indicative estimates</em> — final payout
-        is confirmed on-site after weighing.
-      </p>
+    <div className={`page${itemCount > 0 ? ' has-floating-cart' : ''}`}>
+      <div className="page-header-row">
+        <div>
+          <h2 className="page-heading">📦 Scrap Catalog</h2>
+          <p className="page-subtitle" style={{ marginBottom: 0 }}>
+            Add scrap categories to your cart and adjust quantities to estimate your payout.
+          </p>
+        </div>
+        {itemCount > 0 && (
+          <button type="button" className="schedule-cta-btn" onClick={() => navigate('/cart')}>
+            🛒 View Cart ({itemCount}) · ₹{formatMoney(totalCost)}
+          </button>
+        )}
+      </div>
 
       {/* Search toolbar */}
-      <div className="toolbar">
+      <search className="toolbar" style={{ marginTop: '1.5rem' }}>
         <input
           type="search"
+          aria-label="Search scrap categories or items"
           placeholder="🔍  Search by item or category (e.g. iron, newspaper, laptop)"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-      </div>
+      </search>
 
       {/* Loading */}
       {loading && (
@@ -75,7 +89,7 @@ export default function Catalog() {
         <div className="state-box">
           <span className="state-icon">🔍</span>
           <span>No categories match "<strong>{search}</strong>"</span>
-          <button className="btn-clear" onClick={() => setSearch('')}>Clear search</button>
+          <button type="button" className="btn-clear" onClick={() => setSearch('')}>Clear search</button>
         </div>
       )}
 
@@ -84,15 +98,13 @@ export default function Catalog() {
         <div className="card-grid catalog-grid">
           {filtered.map((cat) => {
             const isExpanded = expandedId === cat.id
+            const qty = getItemQuantity(cat.id)
+            const lineSubtotal = Number(cat.base_price_per_kg || 0) * qty
+
             return (
-              <div
-                className={`card catalog-card${isExpanded ? ' expanded' : ''}`}
+              <article
+                className={`card catalog-card${isExpanded ? ' expanded' : ''}${qty > 0 ? ' in-cart' : ''}`}
                 key={cat.id}
-                onClick={() => setExpandedId(isExpanded ? null : cat.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setExpandedId(isExpanded ? null : cat.id)}
-                aria-expanded={isExpanded}
               >
                 <div className="cat-icon">
                   {cat.icon
@@ -101,7 +113,7 @@ export default function Catalog() {
                 </div>
                 <h3>{cat.name}</h3>
                 <p className="price">
-                  ₹{parseFloat(cat.base_price_per_kg).toFixed(2)}&nbsp;
+                  ₹{formatMoney(cat.base_price_per_kg)}&nbsp;
                   <span>/{cat.unit || 'kg'}</span>
                 </p>
                 <p className="price-estimate-tag">indicative estimate</p>
@@ -110,19 +122,56 @@ export default function Catalog() {
                   <p className="card-desc">{cat.description}</p>
                 )}
 
-                {isExpanded && cat.accepted_items_list?.length > 0 && (
-                  <div className="accepted-section">
-                    <p className="accepted-label">✅ Accepted items:</p>
-                    <div className="accepted-chips">
-                      {cat.accepted_items_list.map((item) => (
-                        <span className="chip" key={item}>{item}</span>
-                      ))}
-                    </div>
-                  </div>
+                {cat.accepted_items_list?.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className="expand-hint-btn"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedId(isExpanded ? null : cat.id)}
+                    >
+                      {isExpanded ? '▲ Hide accepted items' : '▼ View accepted items'}
+                    </button>
+                    {isExpanded && (
+                      <div className="accepted-section">
+                        <p className="accepted-label">✅ Accepted items:</p>
+                        <div className="accepted-chips">
+                          {cat.accepted_items_list.map((item) => (
+                            <span className="chip" key={item}>{item}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
 
-                <p className="expand-hint">{isExpanded ? '▲ Less' : '▼ View accepted items'}</p>
-              </div>
+                <div className="catalog-card-cart">
+                  {qty === 0 ? (
+                    <button
+                      type="button"
+                      className="btn-add-to-cart"
+                      onClick={() => incrementItem(cat)}
+                    >
+                      + Add to Cart
+                    </button>
+                  ) : (
+                    <div className="catalog-stepper-wrap">
+                      <QuantityStepper
+                        compact
+                        name={cat.name}
+                        unit={cat.unit || 'kg'}
+                        quantity={qty}
+                        onIncrement={() => incrementItem(cat)}
+                        onDecrement={() => decrementItem(cat.id)}
+                        onChangeQuantity={(q) => setItemQuantity(cat.id, q)}
+                      />
+                      <span className="card-line-total">
+                        Est. ₹{formatMoney(lineSubtotal)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </article>
             )
           })}
         </div>
@@ -130,7 +179,7 @@ export default function Catalog() {
 
       <p className="catalog-footer-note">
         💡 Don't see your item? Contact us — we may still accept it.
-        &nbsp;📞 +91 98765 43210
+        &nbsp;📞 <a href="tel:+916306503294">+91 63065 03294</a>
       </p>
     </div>
   )

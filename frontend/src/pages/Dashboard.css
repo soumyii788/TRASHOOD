@@ -293,6 +293,8 @@
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 }
 .cat-card {
+  display: flex;
+  flex-direction: column;
   text-align: center;
   border: 1px solid #e8f5e9;
   border-radius: 14px;
@@ -303,6 +305,8 @@
 }
 .cat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(26,71,42,0.12); }
 .cat-card h3 { font-size: 0.9rem; margin: 0.5rem 0 0.25rem; color: #111; font-weight: 700; }
+.cat-card-cart { margin-top: auto; padding-top: 0.75rem; display: flex; justify-content: center; }
+.cat-card-cart .qty-stepper { width: 100%; justify-content: space-between; }
 
 /* ══════════════════════════════════════════════════
    IMAGE BREAKER
@@ -505,32 +509,54 @@
 .footer-disclaimer { font-style: italic; color: #555; }
 
 /* ══════════════════════════════════════════════════
-   MODAL
+   MODAL (Native <dialog>)
    ══════════════════════════════════════════════════ */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.65);
+dialog.modal-dialog {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: 460px;
+  width: calc(100% - 2rem);
+  overflow: visible;
+}
+dialog.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.modal-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 .modal-card {
   background: #fff;
   border-radius: 20px;
   padding: 2.5rem 2rem 2rem;
   width: 100%;
-  max-width: 440px;
+  box-sizing: border-box;
   position: relative;
   box-shadow: 0 24px 80px rgba(0,0,0,0.3);
   text-align: center;
 }
 .modal-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
-.modal-card h2 { margin: 0 0 0.35rem; color: #0d1f12; font-size: 1.3rem; font-weight: 800; }
-.modal-subtitle { color: #888; font-size: 0.88rem; margin: 0 0 1.5rem; }
+.modal-card h1,
+.modal-card h2 { margin: 0 0 0.35rem; color: #0d1f12; font-size: 1.3rem; font-weight: 800; letter-spacing: 0; }
+.modal-subtitle { color: #888; font-size: 0.88rem; margin: 0 0 1.25rem; }
+.modal-cart-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f0faf4;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 1.15rem;
+  text-align: left;
+  font-size: 0.84rem;
+}
+.modal-cart-banner strong { display: block; color: #1a472a; }
+.modal-cart-banner span { color: #2d6a4f; font-weight: 600; font-size: 0.8rem; }
 .modal-close {
   position: absolute;
   top: 1rem; right: 1rem;

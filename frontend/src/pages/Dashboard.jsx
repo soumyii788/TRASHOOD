@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   getProfile, getBalance, getPickupHistory,
   getCategories, requestPickup, getAddresses,
 } from '../api/services'
+import QuantityStepper from '../components/QuantityStepper'
+import { useCart } from '../context/cartState'
+import { catEmoji, formatMoney } from '../utils/scrapUtils'
 import heroImg from '../assets/hero-bottle.jpg'
 import logoIcon from '../assets/trashhood-icon.png'
 import recycleBagImg from '../assets/recycle-bag.jpg'
@@ -15,20 +18,8 @@ const CURRENT_YEAR = new Date().getFullYear()
 function getMinPickupStr() {
   const d = new Date()
   d.setHours(d.getHours() + 2)
-  return d.toISOString().slice(0, 16)
-}
-
-function catEmoji(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return '🔩'
-  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
-  if (n.includes('plastic')) return '🧴'
-  if (n.includes('copper')) return '🟤'
-  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
-  if (n.includes('e-waste') || n.includes('electron')) return '💻'
-  if (n.includes('glass')) return '🫙'
-  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
-  return '♻️'
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 // ── How It Works steps ──
@@ -71,14 +62,49 @@ const BLOGS = [
 ]
 
 // ── Schedule Pickup Modal ──
-function ScheduleModal({ addresses, onClose, onSuccess }) {
+function ScheduleModal({ addresses, cartItems, totalCost, onClose, onSuccess }) {
   const navigate = useNavigate()
-  const [addressId, setAddressId] = useState(addresses[0]?.id || '')
+  const dialogRef = useRef(null)
+  const [addressId, setAddressId] = useState(
+    () => (addresses.find((a) => a.is_default) || addresses[0])?.id || ''
+  )
   const [dateTime, setDateTime] = useState('')
   const [notes, setNotes] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const minStr = getMinPickupStr()
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (!dialog.open) {
+      dialog.showModal()
+    }
+    const handleClose = () => onClose()
+    dialog.addEventListener('close', handleClose)
+
+    let cleanupBackdrop = () => {}
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      let pressedOutside = false
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect()
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+      }
+      const onDown = (e) => { pressedOutside = outside(e) }
+      const onUp = (e) => { if (pressedOutside && outside(e)) dialog.close() }
+      dialog.addEventListener('pointerdown', onDown)
+      dialog.addEventListener('pointerup', onUp)
+      cleanupBackdrop = () => {
+        dialog.removeEventListener('pointerdown', onDown)
+        dialog.removeEventListener('pointerup', onUp)
+      }
+    }
+
+    return () => {
+      dialog.removeEventListener('close', handleClose)
+      cleanupBackdrop()
+    }
+  }, [onClose])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -86,8 +112,19 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
     if (!dateTime) { setError('Please choose a date & time.'); return }
     setError(''); setLoading(true)
     try {
-      await requestPickup({ pickup_address: addressId, scheduled_time: new Date(dateTime).toISOString(), notes })
-      onSuccess()
+      const payload = {
+        pickup_address: addressId,
+        scheduled_time: new Date(dateTime).toISOString(),
+        notes,
+      }
+      if (cartItems.length > 0) {
+        payload.items = cartItems.map((i) => ({
+          category: i.id,
+          estimated_weight_kg: i.quantity,
+        }))
+      }
+      await requestPickup(payload)
+      onSuccess(cartItems.length > 0)
     } catch (err) {
       const d = err?.response?.data
       setError(d?.detail || d?.scheduled_time?.[0] || 'Failed to schedule. Please try again.')
@@ -95,24 +132,63 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>✕</button>
+    <dialog
+      ref={dialogRef}
+      className="modal-dialog"
+      closedby="any"
+      aria-labelledby="schedule-modal-title"
+    >
+      <div className="modal-card">
+        <button
+          type="button"
+          className="modal-close"
+          aria-label="Close dialog"
+          onClick={() => dialogRef.current?.close()}
+        >
+          ✕
+        </button>
         <div className="modal-icon">📅</div>
-        <h2>Schedule a Free Pickup</h2>
+        <h1 id="schedule-modal-title">Schedule a Free Pickup</h1>
         <p className="modal-subtitle">We'll send a verified collector to your door.</p>
+
+        {cartItems.length > 0 && (
+          <div className="modal-cart-banner">
+            <div>
+              <strong>🛒 {cartItems.length} cart {cartItems.length === 1 ? 'item' : 'items'} included</strong>
+              <span>Est. Payout: ₹{formatMoney(totalCost)}</span>
+            </div>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => {
+                dialogRef.current?.close()
+                navigate('/cart')
+              }}
+            >
+              Edit in Cart
+            </button>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="pickup-form">
           {addresses.length === 0 ? (
             <div className="error-banner">
               No saved address found. Add one to your profile first.
-              <button className="btn-add-addr" onClick={() => navigate('/profile')}>
+              <button
+                type="button"
+                className="btn-add-addr"
+                onClick={() => {
+                  dialogRef.current?.close()
+                  navigate('/profile')
+                }}
+              >
                 ➕ Add address
               </button>
             </div>
           ) : (
             <div className="form-group">
-              <label>Pickup Address</label>
-              <select value={addressId} onChange={(e) => setAddressId(e.target.value)}>
+              <label htmlFor="modal-address">Pickup Address</label>
+              <select id="modal-address" value={addressId} onChange={(e) => setAddressId(e.target.value)} autoFocus>
                 {addresses.map((a) => (
                   <option key={a.id} value={a.id}>{a.label} — {a.address_line1}, {a.city}</option>
                 ))}
@@ -120,22 +196,37 @@ function ScheduleModal({ addresses, onClose, onSuccess }) {
             </div>
           )}
           <div className="form-group">
-            <label>Date & Time</label>
-            <input type="datetime-local" value={dateTime} min={minStr}
-              onChange={(e) => setDateTime(e.target.value)} required />
+            <label htmlFor="modal-datetime">Date &amp; Time</label>
+            <input
+              id="modal-datetime"
+              type="datetime-local"
+              value={dateTime}
+              min={minStr}
+              onChange={(e) => setDateTime(e.target.value)}
+              required
+            />
           </div>
           <div className="form-group">
-            <label>Notes <span style={{ fontWeight: 400, color: '#aaa' }}>(optional)</span></label>
-            <textarea rows={2} placeholder="e.g. 3 bags of newspaper, old iron rod"
-              value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <label htmlFor="modal-notes">Notes <span style={{ fontWeight: 400, color: '#aaa' }}>(optional)</span></label>
+            <textarea
+              id="modal-notes"
+              rows={2}
+              placeholder="e.g. 3 bags of newspaper, old iron rod"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
           </div>
-          {error && <div className="error-banner">{error}</div>}
-          <button type="submit" className="modal-submit-btn" disabled={loading || addresses.length === 0}>
-            {loading ? '⏳ Scheduling…' : '✅ Confirm Pickup'}
+          {error && <div className="error-banner" role="alert">{error}</div>}
+          <button type="submit" className="modal-submit-btn" disabled={loading}>
+            {loading
+              ? '⏳ Scheduling…'
+              : cartItems.length > 0
+                ? `✅ Make Order · ₹${formatMoney(totalCost)}`
+                : '✅ Confirm Pickup'}
           </button>
         </form>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -153,6 +244,18 @@ function WaveDivider({ flip = false, topColor = '#fff', bottomColor = '#f0faf4' 
 // ── Main Dashboard ──
 export default function Dashboard() {
   const navigate = useNavigate()
+  const {
+    items: cartItems,
+    itemCount,
+    totalCost,
+    getItemQuantity,
+    incrementItem,
+    decrementItem,
+    setItemQuantity,
+    clearCart,
+    syncCategories,
+  } = useCart()
+
   const [profile, setProfile] = useState(null)
   const [balance, setBalance] = useState(0)
   const [pickupCount, setPickupCount] = useState(0)
@@ -165,13 +268,18 @@ export default function Dashboard() {
     getProfile().then(({ data }) => setProfile(data)).catch(() => {})
     getBalance().then(({ data }) => setBalance(data.balance)).catch(() => {})
     getPickupHistory().then(({ data }) => setPickupCount((data.results || data).length)).catch(() => {})
-    getCategories().then(({ data }) => setCategories((data.results || data).slice(0, 6))).catch(() => {})
+    getCategories().then(({ data }) => {
+      const list = data.results || data
+      syncCategories(list)
+      setCategories(list.slice(0, 6))
+    }).catch(() => {})
     getAddresses().then(({ data }) => setAddresses(data.results || data)).catch(() => {})
-  }, [])
+  }, [syncCategories])
 
-  const handleSuccess = () => {
+  const handleSuccess = (usedCart) => {
     setShowModal(false)
-    setSuccessMsg('🎉 Pickup scheduled! Track it under "My Pickups".')
+    if (usedCart) clearCart()
+    setSuccessMsg('🎉 Pickup order placed! Track it under "My Pickups".')
     setPickupCount((c) => c + 1)
   }
 
@@ -239,6 +347,7 @@ export default function Dashboard() {
             {[
               { icon: '📅', label: 'Schedule Pickup', primary: true, action: () => setShowModal(true) },
               { icon: '📦', label: 'Browse Catalog', action: () => navigate('/catalog') },
+              { icon: '🛒', label: itemCount > 0 ? `Cart (${itemCount}) · ₹${formatMoney(totalCost)}` : 'Scrap Cart', action: () => navigate('/cart') },
               { icon: '🚚', label: 'Track Pickups', action: () => navigate('/pickups') },
               { icon: '💰', label: 'My Wallet', action: () => navigate('/wallet') },
               { icon: '💎', label: 'Price List', action: () => navigate('/prices') },
@@ -296,21 +405,45 @@ export default function Dashboard() {
               </button>
             </div>
             <div className="card-grid preview-grid">
-              {categories.map((cat) => (
-                <div className="card cat-card" key={cat.id}>
-                  <div className="cat-icon">
-                    {cat.icon
-                      ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-                      : catEmoji(cat.name)}
+              {categories.map((cat) => {
+                const qty = getItemQuantity(cat.id)
+                return (
+                  <div className="card cat-card" key={cat.id}>
+                    <div className="cat-icon">
+                      {cat.icon
+                        ? <img src={cat.icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
+                        : catEmoji(cat.name)}
+                    </div>
+                    <h3>{cat.name}</h3>
+                    <p className="price">
+                      ₹{parseFloat(cat.base_price_per_kg).toFixed(0)}
+                      <span>/{cat.unit || 'kg'}</span>
+                    </p>
+                    <p className="price-estimate-tag">est. price</p>
+                    <div className="cat-card-cart">
+                      {qty === 0 ? (
+                        <button
+                          type="button"
+                          className="btn-add-to-cart"
+                          onClick={() => incrementItem(cat)}
+                        >
+                          + Add
+                        </button>
+                      ) : (
+                        <QuantityStepper
+                          compact
+                          name={cat.name}
+                          unit={cat.unit || 'kg'}
+                          quantity={qty}
+                          onIncrement={() => incrementItem(cat)}
+                          onDecrement={() => decrementItem(cat.id)}
+                          onChangeQuantity={(q) => setItemQuantity(cat.id, q)}
+                        />
+                      )}
+                    </div>
                   </div>
-                  <h3>{cat.name}</h3>
-                  <p className="price">
-                    ₹{parseFloat(cat.base_price_per_kg).toFixed(0)}
-                    <span>/{cat.unit || 'kg'}</span>
-                  </p>
-                  <p className="price-estimate-tag">est. price</p>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </section>
@@ -429,7 +562,13 @@ export default function Dashboard() {
       </footer>
 
       {showModal && (
-        <ScheduleModal addresses={addresses} onClose={() => setShowModal(false)} onSuccess={handleSuccess} />
+        <ScheduleModal
+          addresses={addresses}
+          cartItems={cartItems}
+          totalCost={totalCost}
+          onClose={() => setShowModal(false)}
+          onSuccess={handleSuccess}
+        />
       )}
     </div>
   )

@@ -1,24 +1,23 @@
 import { useEffect, useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { getCategories } from '../api/services'
+import QuantityStepper from '../components/QuantityStepper'
+import { useCart } from '../context/cartState'
+import { UNIT_LABELS, catEmoji, formatMoney } from '../utils/scrapUtils'
 import './Page.css'
 
-const UNIT_LABELS = { kg: '/kg', unit: '/unit', litre: '/litre' }
-
-function catEmoji(name) {
-  const n = name.toLowerCase()
-  if (n.includes('iron') || n.includes('steel')) return '🔩'
-  if (n.includes('paper') || n.includes('newspaper') || n.includes('card')) return '📰'
-  if (n.includes('plastic')) return '🧴'
-  if (n.includes('copper')) return '🟤'
-  if (n.includes('aluminium') || n.includes('aluminum')) return '🥫'
-  if (n.includes('e-waste') || n.includes('electron')) return '💻'
-  if (n.includes('glass')) return '🫙'
-  if (n.includes('rubber') || n.includes('tyre')) return '⚙️'
-  if (n.includes('wood')) return '🪵'
-  return '♻️'
-}
-
 export default function PriceList() {
+  const navigate = useNavigate()
+  const {
+    itemCount,
+    totalCost,
+    getItemQuantity,
+    incrementItem,
+    decrementItem,
+    setItemQuantity,
+    syncCategories,
+  } = useCart()
+
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -28,10 +27,14 @@ export default function PriceList() {
 
   useEffect(() => {
     getCategories()
-      .then(({ data }) => setCategories(data.results || data))
+      .then(({ data }) => {
+        const list = data.results || data
+        setCategories(list)
+        syncCategories(list)
+      })
       .catch(() => setError('Unable to load prices. Please refresh or try again later.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [syncCategories])
 
   const filtered = useMemo(() => {
     let list = [...categories]
@@ -59,42 +62,52 @@ export default function PriceList() {
   }, [categories])
 
   return (
-    <div className="page">
-      <h2 className="page-heading">💰 Scrap Price List</h2>
-      <p className="page-subtitle">
-        All prices are <strong>indicative estimates</strong> set by our admin team. The actual payout is confirmed
-        on-site after your scrap is weighed by the collector.
-      </p>
+    <div className={`page${itemCount > 0 ? ' has-floating-cart' : ''}`}>
+      <div className="page-header-row">
+        <div>
+          <h2 className="page-heading">💰 Scrap Price List</h2>
+          <p className="page-subtitle" style={{ marginBottom: 0 }}>
+            All prices are <strong>indicative estimates</strong> set by our admin team. The actual payout is confirmed
+            on-site after your scrap is weighed by the collector.
+          </p>
+        </div>
+        {itemCount > 0 && (
+          <button type="button" className="schedule-cta-btn" onClick={() => navigate('/cart')}>
+            🛒 Cart ({itemCount}) · ₹{formatMoney(totalCost)}
+          </button>
+        )}
+      </div>
 
       {/* Estimate disclaimer */}
-      <div className="price-disclaimer">
+      <div className="price-disclaimer" style={{ marginTop: '1.25rem' }}>
         ⚠️ <strong>Prices shown are estimates only.</strong> Final buyback rate depends on item condition,
         quantity, and current market rates. No purchase guarantee.
       </div>
 
       {/* Toolbar */}
-      <div className="toolbar">
+      <search className="toolbar">
         <input
           type="search"
+          aria-label="Search categories or items"
           placeholder="🔍  Search categories or items…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         {units.length > 1 && (
-          <select value={unitFilter} onChange={(e) => setUnitFilter(e.target.value)}>
+          <select aria-label="Filter by unit" value={unitFilter} onChange={(e) => setUnitFilter(e.target.value)}>
             <option value="all">All units</option>
             {units.map((u) => (
               <option key={u} value={u}>{UNIT_LABELS[u] || u}</option>
             ))}
           </select>
         )}
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+        <select aria-label="Sort categories" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
           <option value="default">Default order</option>
           <option value="name">A → Z</option>
           <option value="price-asc">Price: Low → High</option>
           <option value="price-desc">Price: High → Low</option>
         </select>
-      </div>
+      </search>
 
       {/* Loading */}
       {loading && (
@@ -112,7 +125,7 @@ export default function PriceList() {
         <div className="state-box">
           <span className="state-icon">🔍</span>
           <span>No results for "<strong>{search}</strong>"</span>
-          <button className="btn-clear" onClick={() => { setSearch(''); setUnitFilter('all') }}>
+          <button type="button" className="btn-clear" onClick={() => { setSearch(''); setUnitFilter('all') }}>
             Clear filters
           </button>
         </div>
@@ -130,30 +143,59 @@ export default function PriceList() {
                 <th>Description</th>
                 <th>Accepted Items</th>
                 <th className="price-col">Est. Price</th>
+                <th className="cart-action-col">Add to Cart</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((cat) => (
-                <tr key={cat.id}>
-                  <td className="emoji-col">{cat.icon ? <img src={cat.icon} alt="" width={32} /> : catEmoji(cat.name)}</td>
-                  <td className="cat-name-col"><strong>{cat.name}</strong></td>
-                  <td className="desc-col">{cat.description || '—'}</td>
-                  <td className="items-col">
-                    {cat.accepted_items_list?.length
-                      ? <div className="accepted-chips" style={{ justifyContent: 'flex-start' }}>
-                          {cat.accepted_items_list.map((i) => <span key={i} className="chip">{i}</span>)}
+              {filtered.map((cat) => {
+                const qty = getItemQuantity(cat.id)
+                const lineSubtotal = Number(cat.base_price_per_kg || 0) * qty
+                return (
+                  <tr key={cat.id}>
+                    <td className="emoji-col">{cat.icon ? <img src={cat.icon} alt="" width={32} /> : catEmoji(cat.name)}</td>
+                    <td className="cat-name-col"><strong>{cat.name}</strong></td>
+                    <td className="desc-col">{cat.description || '—'}</td>
+                    <td className="items-col">
+                      {cat.accepted_items_list?.length
+                        ? <div className="accepted-chips" style={{ justifyContent: 'flex-start' }}>
+                            {cat.accepted_items_list.map((i) => <span key={i} className="chip">{i}</span>)}
+                          </div>
+                        : '—'}
+                    </td>
+                    <td className="price-col">
+                      <span className="price-value">
+                        ₹{formatMoney(cat.base_price_per_kg)}
+                      </span>
+                      <span className="price-unit">{UNIT_LABELS[cat.unit] || `/${cat.unit}`}</span>
+                      <span className="est-label">est.</span>
+                    </td>
+                    <td className="cart-action-col">
+                      {qty === 0 ? (
+                        <button
+                          type="button"
+                          className="btn-table-add"
+                          onClick={() => incrementItem(cat)}
+                        >
+                          + Add
+                        </button>
+                      ) : (
+                        <div className="table-stepper-wrap">
+                          <QuantityStepper
+                            compact
+                            name={cat.name}
+                            unit={cat.unit || 'kg'}
+                            quantity={qty}
+                            onIncrement={() => incrementItem(cat)}
+                            onDecrement={() => decrementItem(cat.id)}
+                            onChangeQuantity={(q) => setItemQuantity(cat.id, q)}
+                          />
+                          <span className="table-line-total">₹{formatMoney(lineSubtotal)}</span>
                         </div>
-                      : '—'}
-                  </td>
-                  <td className="price-col">
-                    <span className="price-value">
-                      ₹{parseFloat(cat.base_price_per_kg).toFixed(2)}
-                    </span>
-                    <span className="price-unit">{UNIT_LABELS[cat.unit] || `/${cat.unit}`}</span>
-                    <span className="est-label">est.</span>
-                  </td>
-                </tr>
-              ))}
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
 

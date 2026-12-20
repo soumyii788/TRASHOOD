@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import logoIcon from '../assets/trashhood-icon.png'
+import { useCart } from '../context/cartState'
 import './Navbar.css'
 
 export default function Navbar() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const { itemCount } = useCart()
 
   const logout = () => {
     localStorage.removeItem('access_token')
@@ -32,10 +34,16 @@ export default function Navbar() {
         <NavLink to="/profile">Profile</NavLink>
       </div>
 
-      <button className="logout-btn" onClick={logout}>Logout</button>
+      <NavLink to="/cart" className="nav-cart-link" onClick={close} aria-label={`Cart with ${itemCount} items`}>
+        <span>🛒 Cart</span>
+        {itemCount > 0 && <span className="nav-cart-badge">{itemCount}</span>}
+      </NavLink>
+
+      <button type="button" className="logout-btn" onClick={logout}>Logout</button>
 
       {/* Mobile hamburger */}
       <button
+        type="button"
         className="hamburger"
         aria-label="Toggle menu"
         aria-expanded={menuOpen}
@@ -49,11 +57,12 @@ export default function Navbar() {
         <div className="mobile-menu">
           <NavLink to="/" end onClick={close}>Dashboard</NavLink>
           <NavLink to="/catalog" onClick={close}>Catalog</NavLink>
+          <NavLink to="/cart" onClick={close}>Cart {itemCount > 0 ? `(${itemCount})` : ''}</NavLink>
           <NavLink to="/pickups" onClick={close}>My Pickups</NavLink>
           <NavLink to="/wallet" onClick={close}>Wallet</NavLink>
           <NavLink to="/prices" onClick={close}>Price List</NavLink>
           <NavLink to="/profile" onClick={close}>Profile</NavLink>
-          <button className="logout-btn mobile-logout" onClick={logout}>Logout</button>
+          <button type="button" className="logout-btn mobile-logout" onClick={logout}>Logout</button>
         </div>
       )}
     </nav>
