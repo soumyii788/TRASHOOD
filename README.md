@@ -1,6 +1,6 @@
 # Scrap Recycling Marketplace
 
-Welcome to the Scrap Recycling Marketplace project! This is a robust, highly scalable backend system designed for high-throughput marketplace operations, tailored for modern scrap collection, recycling, and logistics platforms.
+Welcome to the Scrap Recycling Marketplace project! This is a robust, highly scalable backend system designed for high-throughput marketplace operations, tailored for modern scrap collection, recycling, and logistics platforms for work.
 
 ## Overview
 
