@@ -4,7 +4,7 @@ Welcome to the Scrap Recycling Marketplace project! This is a robust, highly sca
 
 ## Overview
 
-The platform connects **Customers** who want to sell scrap with **Collectors** who pick up the scrap, managed by an **Admin** dashboard. It features real-time tracking, dynamic pricing, digital wallet transactions, and automated logistics workflows.
+The platform connects **Customers** who want to sell scrap with **Collectors** who pick up the scrap, managed by an **Admin** dashboard. It features real-time tracking, dynamic pricing, digital wallet transactions, and automated logistics workflows
 
 ## Technology Stack
 
